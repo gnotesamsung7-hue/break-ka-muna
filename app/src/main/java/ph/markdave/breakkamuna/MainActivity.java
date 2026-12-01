@@ -1,0 +1,156 @@
+package ph.markdave.breakkamuna;
+
+import android.Manifest;
+import android.app.Activity;
+import android.app.AlarmManager;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.speech.tts.TextToSpeech;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+
+import androidx.webkit.WebViewAssetLoader;
+
+public class MainActivity extends Activity {
+    static final String CHANNEL = "breaks";
+    static final String HOST = "appassets.androidplatform.net";
+
+    private WebView web;
+    private TextToSpeech tts;
+    private boolean ttsReady = false;
+    private boolean askedNotify = false;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        makeChannel(this);
+
+        tts = new TextToSpeech(this, status -> {
+            ttsReady = status == TextToSpeech.SUCCESS;
+            if (ttsReady) tts.setSpeechRate(0.85f);
+        });
+
+        final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
+                .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
+                .build();
+
+        web = new WebView(this);
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setMediaPlaybackRequiresUserGesture(false);
+        web.addJavascriptInterface(new Bridge(), "Android");
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
+                return loader.shouldInterceptRequest(req.getUrl());
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
+                Uri u = req.getUrl();
+                if (HOST.equals(u.getHost())) return false;
+                try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception ignored) { }
+                return true;
+            }
+        });
+        setContentView(web);
+        if (savedInstanceState == null) web.loadUrl("https://" + HOST + "/assets/index.html");
+        else web.restoreState(savedInstanceState);
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle out) {
+        super.onSaveInstanceState(out);
+        web.saveState(out);
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (tts != null) tts.shutdown();
+        super.onDestroy();
+    }
+
+    static void makeChannel(Context c) {
+        NotificationManager nm = c.getSystemService(NotificationManager.class);
+        if (nm.getNotificationChannel(CHANNEL) == null) {
+            NotificationChannel ch = new NotificationChannel(CHANNEL, "Break reminders", NotificationManager.IMPORTANCE_HIGH);
+            ch.setDescription("Tells you when it is time for a break");
+            ch.enableVibration(true);
+            nm.createNotificationChannel(ch);
+        }
+    }
+
+    private PendingIntent alarmIntent() {
+        Intent i = new Intent(this, BreakAlarm.class);
+        return PendingIntent.getBroadcast(this, 1, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    /** Methods the page can call as window.Android.* */
+    class Bridge {
+        @JavascriptInterface
+        public void vibrate(long ms) {
+            Vibrator v = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+            if (v != null && v.hasVibrator()) v.vibrate(VibrationEffect.createOneShot(Math.max(1, ms), VibrationEffect.DEFAULT_AMPLITUDE));
+        }
+
+        @JavascriptInterface
+        public void speak(String text) {
+            if (ttsReady) tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "guide");
+        }
+
+        @JavascriptInterface
+        public void stopSpeak() {
+            if (ttsReady) tts.stop();
+        }
+
+        @JavascriptInterface
+        public void copy(String text) {
+            ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+            if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("Break ka muna", text));
+        }
+
+        @JavascriptInterface
+        public void requestNotify() {
+            if (Build.VERSION.SDK_INT < 33 || askedNotify) return;
+            askedNotify = true;
+            runOnUiThread(() -> {
+                if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
+                    requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 7);
+            });
+        }
+
+        @JavascriptInterface
+        public void scheduleBreak(double atMs, String body) {
+            getSharedPreferences("alarm", MODE_PRIVATE).edit().putString("body", body).apply();
+            AlarmManager am = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
+            long at = (long) atMs;
+            PendingIntent pi = alarmIntent();
+            if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms())
+                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+            else
+                am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+        }
+
+        @JavascriptInterface
+        public void cancelBreak() {
+            AlarmManager am = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
+            am.cancel(alarmIntent());
+        }
+    }
+}
