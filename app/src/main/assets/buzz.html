@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Buzzer · Break ka muna</title>
+<style>
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{background:#1d1838;color:#fff;font:17px/1.4 system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px 16px;text-align:center;overflow:hidden;-webkit-user-select:none;user-select:none}
+h1{font-size:28px;margin:0}
+.sub{color:#c9c2ef;margin:0;max-width:22em}
+input{font:20px system-ui,sans-serif;padding:14px 16px;border-radius:16px;border:2px solid #6a5fb0;background:#2a2452;color:#fff;width:min(100%,320px);text-align:center}
+button{font:700 20px system-ui,sans-serif;border:0;border-radius:16px;padding:14px 28px;min-height:52px;background:#a173ff;color:#fff}
+.bz{width:min(78vw,62vh,340px);aspect-ratio:1;border-radius:50%;border:0;padding:0;font-size:34px;letter-spacing:.02em;color:#fff;background:radial-gradient(circle at 38% 30%,#ff9a8f,#ff3b30 62%,#b3140c);box-shadow:0 14px 0 #7d0d07,0 20px 30px rgba(0,0,0,.4);transition:transform .05s,box-shadow .05s;touch-action:manipulation}
+.bz:active,.bz.dn{transform:translateY(10px);box-shadow:0 4px 0 #7d0d07,0 8px 14px rgba(0,0,0,.4)}
+.bz:disabled{background:radial-gradient(circle at 38% 30%,#9b97b8,#5d5880 70%);box-shadow:0 14px 0 #3a3660}
+.st{font-size:26px;font-weight:800;min-height:1.4em;margin:0}
+.st.win{color:#ffd23c}
+.meta{color:#c9c2ef;margin:0}
+body.flash{animation:fl .5s 2}
+@keyframes fl{50%{background:#5b3df5}}
+</style>
+</head>
+<body>
+<div id="join">
+  <h1>Buzzer</h1>
+  <p class="sub">You're joining a quiz game on this Wi-Fi. Type your name or team.</p>
+  <p><input id="nm" maxlength="16" placeholder="Your name" autocomplete="off"></p>
+  <button id="go">Join the game</button>
+  <p class="meta" id="err"></p>
+</div>
+<div id="game" hidden style="display:flex;flex-direction:column;align-items:center;gap:18px">
+  <p class="meta" id="who"></p>
+  <button class="bz" id="bz">BUZZ!</button>
+  <p class="st" id="st">Get ready...</p>
+  <p class="meta" id="tip"></p>
+</div>
+<script>
+{
+const $=s=>document.getElementById(s);
+let id='',name='',round=0,last='',busy=false;
+try{id=sessionStorage.getItem('bz-id')||'';name=sessionStorage.getItem('bz-name')||''}catch(e){}
+const TAUNTS=['Bilis ng kamay!','Sana all mabilis.','Ang init ng daliri mo!','Pindot is life.','Next question, please!'];
+let ac=null;
+function beep(f,d,type){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=type||'square';o.frequency.value=f;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+function vib(ms){try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
+async function api(p){const r=await fetch(p,{cache:'no-store'});return r.json()}
+async function join(){
+  name=$('nm').value.trim().slice(0,16);
+  try{const r=await api('/join?name='+encodeURIComponent(name));if(r.error){$('err').textContent='The game is full.';return}id=r.id;try{sessionStorage.setItem('bz-id',id);sessionStorage.setItem('bz-name',name)}catch(e){}start()}
+  catch(e){$('err').textContent='Could not reach the host. Are you on the same Wi-Fi?'}
+}
+function start(){$('join').hidden=true;$('game').hidden=false;poll();setInterval(poll,300)}
+function show(s){
+  if(s.gone){id='';try{sessionStorage.removeItem('bz-id')}catch(e){}location.reload();return}
+  $('who').textContent=`${s.name} · ${s.score} point${s.score===1?'':'s'}`;
+  if(s.round!==round){round=s.round;$('tip').textContent='';}
+  let t,win=false;
+  if(s.blocked)t='Mali! Wait for the next question.';
+  else if(s.pos===1){t='You\'re FIRST!';win=true}
+  else if(s.pos>1)t=`You're #${s.pos} (+${(s.gap/1000).toFixed(2)} s)`;
+  else if(s.locked)t='Buzzers locked by the host.';
+  else if(s.first)t=`${s.first} was first. Pindot pa rin!`;
+  else t='Go! Buzz when you know it.';
+  $('bz').disabled=s.blocked||s.locked||s.pos>0;
+  if(t!==last){$('st').textContent=t;$('st').className='st'+(win?' win':'');if(win&&last){document.body.classList.remove('flash');void document.body.offsetWidth;document.body.classList.add('flash');vib([80,60,80])}last=t}
+}
+async function poll(){if(!id||busy)return;try{show(await api('/state?id='+id))}catch(e){$('st').textContent='Reconnecting...';last=''}}
+$('go').addEventListener('click',join);
+$('nm').addEventListener('keydown',e=>{if(e.key==='Enter')join()});
+$('bz').addEventListener('pointerdown',async e=>{
+  e.preventDefault();if($('bz').disabled)return;
+  beep(160,.35,'sawtooth');vib(60);$('tip').textContent=TAUNTS[Math.floor(Math.random()*TAUNTS.length)];
+  busy=true;try{show(await api('/buzz?id='+id))}catch(err){}busy=false;
+});
+if(name)$('nm').value=name;
+if(id)start();
+}
+</script>
+</body>
+</html>

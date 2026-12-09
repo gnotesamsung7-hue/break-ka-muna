@@ -23,6 +23,10 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.view.WindowManager;
+
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
 
 import androidx.webkit.WebViewAssetLoader;
 
@@ -34,6 +38,7 @@ public class MainActivity extends Activity {
     private TextToSpeech tts;
     private boolean ttsReady = false;
     private boolean askedNotify = false;
+    private BuzzServer buzz;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -83,6 +88,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         if (tts != null) tts.shutdown();
+        if (buzz != null) buzz.stop();
         super.onDestroy();
     }
 
@@ -146,6 +152,50 @@ public class MainActivity extends Activity {
             else
                 am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
         }
+
+        // ---- Wi-Fi buzzer host ----
+        @JavascriptInterface
+        public String hostStart() {
+            try {
+                if (buzz == null) {
+                    InputStream in = getAssets().open("buzz.html");
+                    ByteArrayOutputStream out = new ByteArrayOutputStream();
+                    byte[] b = new byte[8192]; int n;
+                    while ((n = in.read(b)) > 0) out.write(b, 0, n);
+                    in.close();
+                    buzz = new BuzzServer(out.toByteArray());
+                }
+                String ip = BuzzServer.findIp();
+                if (ip == null) return "";
+                int port = buzz.start();
+                if (port < 0) return "";
+                runOnUiThread(() -> getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON));
+                return "http://" + ip + ":" + port + "/";
+            } catch (Exception e) {
+                return "";
+            }
+        }
+
+        @JavascriptInterface
+        public void hostStop() {
+            if (buzz != null) buzz.stop();
+            runOnUiThread(() -> getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON));
+        }
+
+        @JavascriptInterface
+        public String hostState() { return buzz == null ? "" : buzz.hostJson(); }
+
+        @JavascriptInterface
+        public void hostNext() { if (buzz != null) buzz.next(); }
+
+        @JavascriptInterface
+        public void hostLock(boolean b) { if (buzz != null) buzz.lock(b); }
+
+        @JavascriptInterface
+        public void hostScore(String id, int d) { if (buzz != null) buzz.score(id, d); }
+
+        @JavascriptInterface
+        public void hostWrong() { if (buzz != null) buzz.wrong(); }
 
         @JavascriptInterface
         public void cancelBreak() {

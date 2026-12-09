@@ -202,9 +202,94 @@ textarea{width:100%;font:16px/1.5 Nunito,sans-serif;padding:10px 12px;border-rad
 .sbar span{display:block;height:100%;width:0;background:#4f9dff}
 #sSub{font-size:17px;max-width:30em;margin:0}
 #sFaces{width:min(100%,420px)}
+/* buttons */
+.bmode{margin-bottom:14px}
+.bmode button{font:600 17px Fredoka,system-ui,sans-serif}
+.zbar{margin:14px 0 6px}
+.zbar>span{font-weight:700}
+.zmsg{font:600 clamp(22px,4vw,30px)/1.15 Fredoka,system-ui,sans-serif;margin:8px 0 14px;min-height:1.2em}
+.pads{display:grid;gap:14px;grid-template-columns:repeat(var(--n,2),minmax(0,1fr))}
+.pad{--c:#ff7a6b;min-height:clamp(150px,30vh,260px);border-radius:28px;border:0;background:radial-gradient(circle at 40% 30%,color-mix(in srgb,var(--c) 50%,#fff),var(--c) 65%);box-shadow:0 10px 0 color-mix(in srgb,var(--c) 55%,#000);color:#1d1838;display:grid;place-content:center;gap:4px;touch-action:manipulation;transition:transform .05s,box-shadow .05s,filter .2s}
+.pad b{font:600 clamp(26px,5vw,40px)/1 Fredoka,system-ui,sans-serif}
+.pad span{font-size:15px}
+.pad:active{transform:translateY(6px);box-shadow:0 4px 0 color-mix(in srgb,var(--c) 55%,#000)}
+.pad.off{filter:grayscale(1) opacity(.4)}
+.pad.win{outline:6px solid var(--ink);outline-offset:4px;animation:pulse .5s 3}
+@keyframes pulse{50%{transform:scale(1.03)}}
+.names{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:18px;font-size:15px}
+.names input{width:8.5em;font:16px Nunito,sans-serif;padding:9px 10px;border-radius:12px;border:2px solid var(--c);background:var(--bg);color:var(--ink)}
+.wgrid{display:grid;gap:18px;align-items:start}
+.wurl{font:600 20px Fredoka,system-ui,sans-serif;overflow-wrap:anywhere;margin:12px 0 4px}
+.wfirst{font:600 clamp(26px,5vw,40px)/1.1 Fredoka,system-ui,sans-serif;margin:0 0 12px}
+.wlist{list-style:none;padding:0;margin:12px 0}
+.wlist li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.wlist li span:last-child{white-space:nowrap;color:var(--mute)}
+.wlist li:first-child{font-weight:700}
+.wp{display:grid;grid-template-columns:12px minmax(0,1fr) auto auto auto;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.wp i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.wp i.on{background:#3fcf9b}
+.wp b{font-variant-numeric:tabular-nums;min-width:2ch;text-align:right}
+.wp button{min-height:40px;padding:4px 14px}
+.nvg{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr))}
+.nv{display:grid;gap:12px;justify-items:center;text-align:center;align-content:start}
+.nv h3{margin:0}
+.nvm{min-height:2.9em;margin:0;color:var(--mute);font-size:15px;max-width:24em}
+.nvans{font:600 24px/1.2 Fredoka,system-ui,sans-serif;min-height:2.4em;margin:0}
+.dome{width:160px;aspect-ratio:1;border-radius:50%;border:0;padding:0;background:radial-gradient(circle at 38% 30%,#ff9a8f,#ff3b30 62%,#b3140c);box-shadow:0 12px 0 #7d0d07,0 0 0 12px color-mix(in srgb,var(--ink) 12%,var(--panel));color:#fff;font:600 26px Fredoka,system-ui,sans-serif;margin:6px 0 18px;transition:transform .05s,box-shadow .05s}
+.dome:active{transform:translateY(8px);box-shadow:0 4px 0 #7d0d07,0 0 0 12px color-mix(in srgb,var(--ink) 12%,var(--panel))}
+.dome.yel{background:radial-gradient(circle at 38% 30%,#fff3b0,#ffcc00 62%,#c99a00);box-shadow:0 12px 0 #8a6a00,0 0 0 12px #1d1838;color:#1d1838;font-size:21px;line-height:1.05}
+.dome.yel:active{box-shadow:0 4px 0 #8a6a00,0 0 0 12px #1d1838}
+.dome.pur{background:radial-gradient(circle at 38% 30%,#e3d6ff,#8b5cff 62%,#5b30c9);box-shadow:0 12px 0 #3a1d8f,0 0 0 12px color-mix(in srgb,var(--ink) 12%,var(--panel))}
+.dome.pur:active{box-shadow:0 4px 0 #3a1d8f,0 0 0 12px color-mix(in srgb,var(--ink) 12%,var(--panel))}
+.console{width:100%;max-width:300px;padding:8px;border-radius:20px;background:repeating-linear-gradient(-45deg,#ffbf3c 0 14px,#1d1838 14px 28px)}
+.cin{background:#2b2a36;border-radius:14px;padding:16px;display:grid;gap:14px;justify-items:center;color:#f1edff}
+.leds{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:700}
+.led{width:14px;height:14px;border-radius:50%;background:#4a2424}
+.led.on{background:#ff3b30;box-shadow:0 0 10px #ff3b30}
+.led.g.on{background:#3fcf9b;box-shadow:0 0 10px #3fcf9b}
+.lb{position:relative;width:130px;height:130px;display:grid;place-items:center}
+.lbtn{width:108px;height:108px;border-radius:50%;border:0;padding:0;background:radial-gradient(circle at 38% 30%,#ff9a8f,#ff3b30 62%,#b3140c);color:#fff;font:600 20px Fredoka,system-ui,sans-serif;box-shadow:0 8px 0 #7d0d07}
+.lbtn:active{transform:translateY(5px);box-shadow:0 3px 0 #7d0d07}
+.cover{position:absolute;inset:0;border-radius:18px;padding:0;background:rgba(255,140,130,.32);border:2px solid #ffb3ab;transform-origin:50% 0;transition:transform .35s}
+.cover.open{transform:perspective(500px) rotateX(78deg)}
+.krow{display:flex;gap:12px;align-items:center;font-size:14px}
+.key{width:64px;height:64px;border-radius:50%;padding:0;background:#c9c5d8;border:4px solid #8a86a0;position:relative}
+.key i{position:absolute;left:50%;top:12%;width:10px;height:76%;margin-left:-5px;background:#4a465e;border-radius:5px;transition:transform .25s}
+.key[aria-pressed=true] i{transform:rotate(90deg)}
+.sd{display:flex;gap:18px;align-items:center}
+.guard[aria-pressed=true]{background:#ffbf3c;border-color:#ffbf3c;color:#1d1838}
+.lever{width:64px;height:112px;border-radius:14px;border:0;padding:0;background:#2b2a36;position:relative}
+.lever i{position:absolute;left:10px;right:10px;height:44px;top:8px;border-radius:10px;background:#c9c5d8;transition:top .2s}
+.lever[aria-checked=true] i{top:60px;background:#ff3b30}
+.wall{width:92px;height:132px;border-radius:14px;padding:0;background:#f4f1fb;border:2px solid #d3caf7;position:relative;box-shadow:0 4px 0 rgba(0,0,0,.12)}
+.wall i{position:absolute;left:30px;right:30px;top:24px;height:44px;border-radius:6px;background:#fff;box-shadow:0 4px 0 #c9c5d8;transition:top .15s}
+.wall.on i{top:62px}
+.sbp{grid-column:1/-1}
+.sb{display:grid;grid-template-columns:repeat(auto-fill,minmax(9em,1fr));gap:8px;width:100%}
+.fxo{background:#120d1f;color:#fff;z-index:70}
+.fxo .ovk{color:#ff8a80}
+.fxo .note{color:#c9c2ef}
+#fxN{font:600 clamp(80px,22vw,160px)/1 Fredoka,system-ui,sans-serif;font-variant-numeric:tabular-nums;text-wrap:balance}
+#fxN.txt{font-size:clamp(28px,6vw,44px);line-height:1.15;max-width:16em}
+#flash{position:fixed;inset:0;background:#ff2d20;opacity:0;pointer-events:none;z-index:90}
+#flash.go{animation:fla .25s 6 alternate}
+@keyframes fla{to{opacity:.55}}
+body.shake{animation:shk .5s}
+@keyframes shk{20%{transform:translate(-8px,4px)}40%{transform:translate(8px,-6px)}60%{transform:translate(-6px,6px)}80%{transform:translate(5px,-3px)}}
+#boss{position:fixed;inset:0;z-index:100;background:#fff;color:#222;font:13px Arial,sans-serif;display:flex;flex-direction:column;overflow:hidden;cursor:default}
+.xbar{background:#3b5b86;color:#fff;padding:10px 14px;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xf{padding:6px 10px;border-bottom:1px solid #d0d0d0;color:#444;white-space:nowrap}
+.xs{flex:1;overflow:hidden}
+.xs table{border-collapse:collapse}
+.xs td,.xs th{border:1px solid #e1e1e1;padding:3px 8px;text-align:right;white-space:nowrap}
+.xs th{background:#f3f3f3;font-weight:normal;color:#555}
+.xs td:nth-child(2){text-align:left}
+@media(min-width:880px){.wgrid{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}}
+@media(max-width:600px){.pads{grid-template-columns:repeat(var(--m,1),minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){#flash.go,body.shake,.pad.win{animation:none}}
 @media(min-width:700px){.board{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(min-width:880px){.fz.edit{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}.bk{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.calm,.mz{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.sz{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}.dr{min-height:470px}}
-@media(max-width:600px){.tabs{width:100%}.tab{flex:1;padding:8px 2px;font-size:15px}.brand h1{font-size:30px}.pill{margin-left:0;flex:1;justify-content:center}.top button{font-size:15px;padding:8px 12px}.brand{width:100%}}
+@media(max-width:600px){.tabs{width:100%;overflow-x:auto;scrollbar-width:none}.tab{flex:1 0 auto;min-width:max-content;padding:8px 12px;font-size:15px}.brand h1{font-size:30px}.pill{margin-left:0;flex:1;justify-content:center}.top button{font-size:15px;padding:8px 12px}.brand{width:100%}}
 @media(prefers-reduced-motion:reduce){.ob{animation:none}.rp,.blob,.bd i,.kb{transition:none}}
 </style>
 </head>
@@ -213,7 +298,7 @@ textarea{width:100%;font:16px/1.5 Nunito,sans-serif;padding:10px 12px;border-rad
   <header class="top">
     <div class="brand">
       <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#a173ff"/><circle cx="20" cy="20" r="12" fill="#c9b6ff"/><circle cx="20" cy="20" r="6" fill="#fff"/></svg>
-      <h1>Break ka muna</h1><span class="ver" id="ver">v1.2.0</span>
+      <h1>Break ka muna</h1><span class="ver" id="ver">v1.3.0</span>
     </div>
     <button class="pill" id="pill"><span id="pillL">Paused</span><b id="pillT">25:00</b></button>
     <button id="mute" aria-pressed="true">Tap sounds on</button>
@@ -222,6 +307,7 @@ textarea{width:100%;font:16px/1.5 Nunito,sans-serif;padding:10px 12px;border-rad
   <nav class="tabs" role="tablist">
     <button class="tab" role="tab" data-tab="calm">Calm</button>
     <button class="tab" role="tab" data-tab="fidget">Fidget</button>
+    <button class="tab" role="tab" data-tab="buttons">Buttons</button>
     <button class="tab" role="tab" data-tab="soothe">Soothe</button>
     <button class="tab" role="tab" data-tab="mood">Mood</button>
     <button class="tab" role="tab" data-tab="breaks">Breaks</button>
@@ -246,6 +332,49 @@ textarea{width:100%;font:16px/1.5 Nunito,sans-serif;padding:10px 12px;border-rad
           <div class="stage"><div class="orb" id="orb"></div><div class="orbt"><b id="oLab">Ready</b><span id="oCnt">Press start</span></div></div>
           <div class="row ctr"><button id="oGo" class="pri">Start</button><span class="note" id="oRounds" style="margin:0"></span></div>
           <p class="note" id="oDesc"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="v-buttons" hidden>
+      <div class="chips bmode" id="bMode"><button data-b="bz" aria-pressed="true">Quiz buzzers</button><button data-b="nv" aria-pressed="false">Novelty buttons</button></div>
+      <div id="bz">
+        <div class="chips" id="zMode"><button data-z="one" aria-pressed="true">One phone, 2 to 4 players</button><button data-z="wifi" aria-pressed="false">Wi-Fi, everyone's own phone</button></div>
+        <div id="zOne">
+          <div class="row zbar"><span>Players</span><div class="chips" id="zN"></div><button id="zNext" class="pri">Next question</button><button id="zClear">Reset scores</button></div>
+          <p class="zmsg" id="zMsg"></p>
+          <div class="pads" id="pads"></div>
+          <div class="row ctr" id="zJudge" hidden style="margin-top:16px"><button id="zOk" class="pri">Tama! +1</button><button id="zNo">Mali, others go</button></div>
+          <div class="names" id="zNames"></div>
+        </div>
+        <div id="zWifi" hidden>
+          <div class="panel" id="wOff" style="margin-top:14px">
+            <h3>Host a Wi-Fi buzzer game</h3>
+            <p style="margin:0 0 12px;max-width:38em" id="wIntro">Your phone becomes the quiz host. Players scan a QR code and get a big buzzer in their own phone's browser. They don't need this app or internet, just the same Wi-Fi or your phone's hotspot.</p>
+            <div class="row"><button id="wStart" class="pri">Start hosting</button><button id="wGet" hidden>Get the Android app</button></div>
+            <p class="note" id="wMsg"></p>
+          </div>
+          <div class="wgrid" id="wOn" hidden style="margin-top:14px">
+            <div class="panel"><h3>Players scan to join</h3><div class="qr" id="wQr"></div><p class="wurl" id="wUrl"></p><p class="note">Same Wi-Fi as this phone, or connected to its hotspot. <span id="wCount"></span></p><div class="row" style="margin-top:12px"><button id="wStop">Stop hosting</button></div></div>
+            <div class="panel"><p class="wfirst" id="wFirst"></p><div class="row" id="wJudge" hidden><button id="wOk" class="pri">Tama! +1</button><button id="wNo">Mali, next</button></div><ol class="wlist" id="wList"></ol><div class="row"><button id="wNext" class="pri">Next question</button><button id="wLock">Lock buzzers</button></div><h3 style="margin-top:18px">Scores</h3><div id="wPl"></div></div>
+          </div>
+        </div>
+      </div>
+      <div id="nv" hidden>
+        <div class="nvg">
+          <div class="panel nv"><h3>Panic button</h3><button class="dome" id="nPanic">PANIC</button><p class="nvm" id="nPanicM">For emergencies. And Mondays.</p></div>
+          <div class="panel nv"><h3>Pandesal launch control</h3>
+            <div class="console"><div class="cin">
+              <div class="leds"><span class="led" id="ledC"></span>Cover open<span class="led" id="ledK"></span>Armed</div>
+              <div class="lb"><button class="lbtn" id="nLaunch">LAUNCH</button><button class="cover" id="nCover" aria-label="Safety cover"></button></div>
+              <div class="krow"><button class="key" id="nKey" aria-pressed="false" aria-label="Arming key"><i></i></button><span>Turn key to arm</span></div>
+            </div></div>
+            <p class="nvm" id="nLaunchM">Open the cover. Turn the key. Press. Regret nothing.</p></div>
+          <div class="panel nv"><h3>Do not press</h3><button class="dome yel" id="nDnp">DO NOT PRESS</button><p class="nvm" id="nDnpM">Seriously. Don't.</p></div>
+          <div class="panel nv"><h3>Self-destruct</h3><div class="sd"><button class="guard" id="nGuard" aria-pressed="false">Lift guard</button><button class="lever" id="nLever" role="switch" aria-checked="false" aria-label="Self-destruct switch"><i></i></button></div><p class="nvm" id="nSdM">Lift the guard first. Safety is important, even for self-destruct.</p></div>
+          <div class="panel nv"><h3>Boss is coming</h3><button class="wall" id="nBoss" aria-label="Boss switch"><i></i></button><p class="nvm">Flip it and your screen becomes a very serious spreadsheet. Tap anywhere to come back.</p></div>
+          <div class="panel nv"><h3>Bahala na</h3><button class="dome pur" id="nBn">Bahala na!</button><p class="nvans" id="nBnA">Ask a yes-or-no question, then press.</p></div>
+          <div class="panel nv sbp"><h3>Soundboard</h3><div class="sb" id="nSb"></div><p class="nvm">Handy for quiz hosts and bad jokes.</p></div>
         </div>
       </div>
     </section>
@@ -360,6 +489,12 @@ textarea{width:100%;font:16px/1.5 Nunito,sans-serif;padding:10px 12px;border-rad
   </div>
 </div>
 
+<div class="ov fxo" id="fx" hidden role="dialog" aria-modal="true" aria-labelledby="fxT">
+  <div class="ovc"><p class="ovk" id="fxT"></p><b id="fxN"></b><p class="note" id="fxS"></p><div class="row ctr"><button id="fxC" class="pri">Cancel</button></div></div>
+</div>
+<div id="flash"></div>
+<div id="boss" hidden><div class="xbar">Q4_Budget_FINAL_final_v3 (1).xlsx</div><div class="xf">fx&nbsp;&nbsp;=SUM(C2:C31)-F12</div><div class="xs" id="bossT"></div></div>
+
 <div class="ov" id="ses" hidden role="dialog" aria-modal="true" aria-labelledby="sStep">
   <div class="ovc">
     <p class="ovk" id="sName"></p>
@@ -388,7 +523,7 @@ textarea{width:100%;font:16px/1.5 Nunito,sans-serif;padding:10px 12px;border-rad
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const VER='1.2.0';
+const VER='1.3.0';
 const AND=window.Android||null;
 const APK_URL='https://github.com/gnotesamsung7-hue/break-ka-muna/releases/latest/download/break-ka-muna.apk';
 const TYPES={pop:'Bubbles',spin:'Spinner',btn:'Button',sw:'Switch',sl:'Slider',dial:'Dial',sq:'Squish',bd:'Beads'};
@@ -413,7 +548,8 @@ const K='hinga-v1';
 let st={};try{st=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
 const mk=a=>a.map(([t,c])=>({t,c}));
 const today=()=>new Date().toDateString();
-let S=Object.assign({name:'My fidget',parts:mk(PRE.all),sfx:true,voice:true,snd:{}},st.S||{});
+let S=Object.assign({name:'My fidget',parts:mk(PRE.all),sfx:true,voice:true,snd:{},zb:null,dnp:0},st.S||{});
+if(!S.zb||!Array.isArray(S.zb.names)||!Array.isArray(S.zb.sc))S.zb={n:2,names:['Pula','Asul','Dilaw','Berde'],sc:[0,0,0,0]};
 if(!S.snd||typeof S.snd!=='object')S.snd={};
 S.parts=(Array.isArray(S.parts)?S.parts:[]).filter(p=>p&&TYPES[p.t]).map(p=>({t:p.t,c:Math.abs(p.c|0)%6})).slice(0,MAXP);
 let T=Object.assign({work:25,brk:5,sound:true,vib:true,notif:false,run:false,end:0,left:25*60000,phase:'work',bStart:0,bEnd:0,bDone:false},st.T||{});
@@ -428,7 +564,7 @@ function save(){try{localStorage.setItem(K,JSON.stringify({S,T,D,M}))}catch(e){}
 let ac=null,lastTick=0;
 function A(){try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){ac=null}return ac}
 function tone(f,d,type,v,f2,force){if(!force&&!S.sfx)return;const a=A();if(!a)return;const t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.05)}
-function noise(d,v,f){if(!S.sfx)return;const a=A();if(!a)return;const n=Math.max(1,Math.floor(a.sampleRate*d)),b=a.createBuffer(1,n,a.sampleRate),ch=b.getChannelData(0);for(let i=0;i<n;i++)ch[i]=(Math.random()*2-1)*(1-i/n);const s=a.createBufferSource(),fl=a.createBiquadFilter(),g=a.createGain();s.buffer=b;fl.type='bandpass';fl.frequency.value=f;fl.Q.value=1.2;g.gain.value=v;s.connect(fl);fl.connect(g);g.connect(a.destination);s.start()}
+function noise(d,v,f,force){if(!force&&!S.sfx)return;const a=A();if(!a)return;const n=Math.max(1,Math.floor(a.sampleRate*d)),b=a.createBuffer(1,n,a.sampleRate),ch=b.getChannelData(0);for(let i=0;i<n;i++)ch[i]=(Math.random()*2-1)*(1-i/n);const s=a.createBufferSource(),fl=a.createBiquadFilter(),g=a.createGain();s.buffer=b;fl.type='bandpass';fl.frequency.value=f;fl.Q.value=1.2;g.gain.value=v;s.connect(fl);fl.connect(g);g.connect(a.destination);s.start()}
 function buzz(ms){if(!S.sfx)return;try{AND?AND.vibrate(ms):navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
 const fx={
   pop:()=>{tone(560,.09,'sine',.3,150);noise(.02,.2,1500)},
@@ -773,18 +909,188 @@ $('#shrClose').addEventListener('click',()=>{$('#shr').hidden=true});
 $('#shrCopy').addEventListener('click',()=>{const m=$('#shrMsg');if(AND){try{AND.copy(APK_URL);m.textContent='Link copied.'}catch(e){}return}try{navigator.clipboard.writeText(APK_URL).then(()=>{m.textContent='Link copied.'},()=>{m.textContent='Copy was blocked here. Long-press the link instead.'})}catch(e){m.textContent='Copy was blocked here. Long-press the link instead.'}});
 if(AND){$('#tNotL').textContent='Phone notification, even when the app is closed';$('#rNote').textContent='With phone notifications on, your break reminder arrives even when the app is closed. Allow notifications when your phone asks.'}
 
+/* buttons: sound bank */
+const T2=(f,d,type,v,f2,delay)=>setTimeout(()=>tone(f,d,type,v,f2,true),delay||0);
+function wobble(f,d,delay){setTimeout(()=>{const a=A();if(!a)return;const t=a.currentTime,o=a.createOscillator(),l=a.createOscillator(),lg=a.createGain(),g=a.createGain();o.type='sawtooth';o.frequency.value=f;l.frequency.value=6;lg.gain.value=12;l.connect(lg);lg.connect(o.frequency);g.gain.setValueAtTime(.14,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(a.destination);o.start(t);l.start(t);o.stop(t+d);l.stop(t+d)},delay||0)}
+const SB={
+  buzzer:()=>{T2(150,.5,'sawtooth',.22);T2(155,.5,'square',.12)},
+  ding:()=>{T2(880,.5,'sine',.25);T2(1320,.7,'sine',.2,0,120)},
+  wrong:()=>{T2(120,.7,'square',.18);T2(126,.7,'sawtooth',.12)},
+  rimshot:()=>{T2(200,.12,'sine',.4,70);T2(170,.12,'sine',.4,60,160);setTimeout(()=>noise(.7,.35,6000,true),330)},
+  trombone:()=>{[392,370,349].forEach((f,i)=>T2(f,.42,'sawtooth',.14,0,i*450));wobble(330,1.4,1350)},
+  applause:()=>{for(let i=0;i<70;i++)setTimeout(()=>noise(.04,.25,1500+Math.random()*2500,true),Math.random()*2200)},
+  horn:()=>{[0,500,1000].forEach(d=>{T2(440,.42,'sawtooth',.12,0,d);T2(554,.42,'sawtooth',.1,0,d);T2(659,.42,'sawtooth',.1,0,d)})},
+  crickets:()=>{for(let g=0;g<4;g++)for(let i=0;i<3;i++)T2(4300,.04,'sine',.08,0,g*600+i*70)},
+  drumroll:()=>{for(let i=0;i<40;i++)setTimeout(()=>noise(.05,.3,900,true),i*45);setTimeout(()=>noise(.8,.35,6000,true),1850)},
+  siren:()=>{for(let i=0;i<3;i++){T2(600,.5,'sine',.2,1100,i*1000);T2(1100,.5,'sine',.2,600,i*1000+500)}},
+  beep:()=>T2(880,.15,'square',.1),
+  boom:()=>{noise(1.4,.5,120,true);T2(90,1.2,'sine',.4,30)},
+  click:()=>{noise(.03,.4,2500,true)}
+};
+const vib=ms=>{try{AND?AND.vibrate(ms):navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+$('#bMode').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;A();$$('#bMode button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#bz').hidden=b.dataset.b!=='bz';$('#nv').hidden=b.dataset.b!=='nv'});
+$('#zMode').addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(!b)return;$$('#zMode button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#zOne').hidden=b.dataset.z!=='one';$('#zWifi').hidden=b.dataset.z!=='wifi'});
+
+/* one-phone buzzers */
+const ZC=['#ff7a6b','#4f9dff','#ffbf3c','#3fcf9b'];
+let zw=-1,zblk=new Set(),zClearArm=0;
+function zMsg(t){$('#zMsg').textContent=t}
+function zPads(){
+  const n=S.zb.n,p=$('#pads');p.style.setProperty('--n',n);p.style.setProperty('--m',n>2?2:1);
+  p.innerHTML=S.zb.names.slice(0,n).map((nm,i)=>`<button class="pad${zw===i?' win':(zw>=0||zblk.has(i))?' off':''}" data-p="${i}" style="--c:${ZC[i]}"><b>${esc(nm||'Player '+(i+1))}</b><span>${S.zb.sc[i]} point${S.zb.sc[i]===1?'':'s'}</span></button>`).join('');
+  $('#zJudge').hidden=zw<0;
+}
+function zRender(){
+  $('#zN').innerHTML=[2,3,4].map(k=>`<button data-n="${k}" aria-pressed="${k===S.zb.n}">${k}</button>`).join('');
+  $('#zNames').innerHTML='<span>Names:</span>'+S.zb.names.slice(0,S.zb.n).map((nm,i)=>`<input data-nm="${i}" maxlength="14" value="${esc(nm)}" style="--c:${ZC[i]}" aria-label="Player ${i+1} name">`).join('');
+  zPads();
+}
+function zNext(msg){zw=-1;zblk.clear();zMsg(msg||'Ready? First to press wins.');zPads()}
+function zPress(i){
+  if(i>=S.zb.n||zw>=0||zblk.has(i))return;
+  A();zw=i;SB.buzzer();vib(80);
+  zMsg(`${S.zb.names[i]||'Player '+(i+1)} is first! ${pick(['Ang bilis!','Kamay ni Flash.','Sagot na!','Go, go, go!','Walang kokopya.'])}`);zPads();
+}
+$('#pads').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-p]');if(b){e.preventDefault();zPress(+b.dataset.p)}});
+$('#zN').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;S.zb.n=+b.dataset.n;save();zw=-1;zblk.clear();zRender()});
+$('#zNames').addEventListener('input',e=>{const i=e.target.dataset.nm;if(i==null)return;S.zb.names[+i]=e.target.value.slice(0,14);save();zPads()});
+$('#zOk').addEventListener('click',()=>{if(zw<0)return;S.zb.sc[zw]++;save();SB.ding();zNext(`Tama! +1 for ${S.zb.names[zw]||'Player '+(zw+1)}. Next question!`)});
+$('#zNo').addEventListener('click',()=>{if(zw<0)return;const nm=S.zb.names[zw];zblk.add(zw);zw=-1;SB.wrong();zMsg(zblk.size>=S.zb.n?'Walang nakasagot! Tap Next question.':`Mali, ${nm}! The others can buzz.`);zPads()});
+$('#zNext').addEventListener('click',()=>zNext());
+$('#zClear').addEventListener('click',()=>{if(Date.now()-zClearArm>3000){zClearArm=Date.now();$('#zClear').textContent='Tap again to reset';setTimeout(()=>{$('#zClear').textContent='Reset scores'},3000);return}S.zb.sc=[0,0,0,0];save();zClearArm=0;$('#zClear').textContent='Reset scores';zNext('Scores reset. Fresh start!')});
+document.addEventListener('keydown',e=>{if(curTab==='buttons'&&!$('#zOne').hidden&&!$('#bz').hidden&&/^[1-4]$/.test(e.key)&&e.target.tagName!=='INPUT')zPress(+e.key-1)});
+
+/* wi-fi buzzers (host runs inside the Android app) */
+/* QR code (byte mode, error level L, versions 1-5) as an SVG string. Enough for a local URL. */
+function qrSvg(str){
+  const data=[...new TextEncoder().encode(str)],TB=[[19,7],[34,10],[55,15],[80,20],[108,26]];
+  let v=1;while(v<=5&&data.length+2>TB[v-1][0])v++;if(v>5)return'';
+  const[dc,ec]=TB[v-1],N=17+4*v,bits=[];
+  const put=(val,len)=>{for(let i=len-1;i>=0;i--)bits.push((val>>>i)&1)};
+  put(4,4);put(data.length,8);data.forEach(b=>put(b,8));
+  const cap=dc*8;put(0,Math.min(4,cap-bits.length));while(bits.length%8)bits.push(0);
+  for(let p=0xEC;bits.length<cap;p^=0xEC^0x11)put(p,8);
+  const cw=[];for(let i=0;i<bits.length;i+=8){let b=0;for(let j=0;j<8;j++)b=b<<1|bits[i+j];cw.push(b)}
+  const EXP=[],LOG=[];for(let i=0,x=1;i<255;i++){EXP[i]=x;LOG[x]=i;x<<=1;if(x&256)x^=0x11d}for(let i=255;i<512;i++)EXP[i]=EXP[i-255];
+  const mul=(a,b)=>a&&b?EXP[LOG[a]+LOG[b]]:0;
+  let gen=[1];for(let i=0;i<ec;i++){const ng=Array(gen.length+1).fill(0);gen.forEach((g,j)=>{ng[j]^=g;ng[j+1]^=mul(g,EXP[i])});gen=ng}
+  const rem=Array(ec).fill(0);cw.forEach(d=>{const f=d^rem.shift();rem.push(0);for(let k=0;k<ec;k++)rem[k]^=mul(gen[k+1],f)});
+  const all=cw.concat(rem),M=[...Array(N)].map(()=>Array(N).fill(false)),F=[...Array(N)].map(()=>Array(N).fill(false));
+  const set=(x,y,d)=>{M[y][x]=d;F[y][x]=true};
+  for(let i=0;i<N;i++){set(6,i,i%2===0);set(i,6,i%2===0)}
+  const fin=(cx,cy)=>{for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const x=cx+dx,y=cy+dy;if(x<0||y<0||x>=N||y>=N)continue;const d=Math.max(Math.abs(dx),Math.abs(dy));set(x,y,d!==2&&d!==4)}};
+  fin(3,3);fin(N-4,3);fin(3,N-4);
+  if(v>1){const c=N-7;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)set(c+dx,c+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1)}
+  const fmt=m=>{const d=8|m;let r=d;for(let i=0;i<10;i++)r=(r<<1)^((r>>>9)*0x537);const b=((d<<10)|r)^0x5412,g=i=>((b>>>i)&1)===1;
+    for(let i=0;i<=5;i++)set(8,i,g(i));set(8,7,g(6));set(8,8,g(7));set(7,8,g(8));for(let i=9;i<15;i++)set(14-i,8,g(i));
+    for(let i=0;i<8;i++)set(N-1-i,8,g(i));for(let i=8;i<15;i++)set(8,N-15+i,g(i));set(8,N-8,true)};
+  fmt(0);
+  let k=0;const tot=all.length*8;
+  for(let r=N-1;r>=1;r-=2){if(r===6)r=5;for(let vt=0;vt<N;vt++)for(let j=0;j<2;j++){const x=r-j,up=((r+1)&2)===0,y=up?N-1-vt:vt;if(!F[y][x]&&k<tot){M[y][x]=((all[k>>>3]>>>(7-(k&7)))&1)===1;k++}}}
+  const MF=[(x,y)=>(x+y)%2,(x,y)=>y%2,(x,y)=>x%3,(x,y)=>(x+y)%3,(x,y)=>(Math.floor(x/3)+Math.floor(y/2))%2,(x,y)=>x*y%2+x*y%3,(x,y)=>(x*y%2+x*y%3)%2,(x,y)=>((x+y)%2+x*y%3)%2];
+  const flip=m=>{for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(!F[y][x]&&MF[m](x,y)===0)M[y][x]=!M[y][x]};
+  const pen=()=>{let p=0,dark=0;for(let a=0;a<N;a++){let rr=1,rc=1;for(let b=1;b<N;b++){if(M[a][b]===M[a][b-1])rr++;else{if(rr>=5)p+=rr-2;rr=1}if(M[b][a]===M[b-1][a])rc++;else{if(rc>=5)p+=rc-2;rc=1}}if(rr>=5)p+=rr-2;if(rc>=5)p+=rc-2}
+    for(let y=0;y<N;y++)for(let x=0;x<N;x++){if(M[y][x])dark++;if(x&&y&&M[y][x]===M[y-1][x]&&M[y][x]===M[y][x-1]&&M[y][x]===M[y-1][x-1])p+=3}
+    return p+10*Math.floor(Math.abs(dark*20/(N*N)-10))};
+  let best=0,bp=1e9;for(let m=0;m<8;m++){flip(m);fmt(m);const p=pen();if(p<bp){bp=p;best=m}flip(m)}
+  flip(best);fmt(best);
+  let d='';for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(M[y][x])d+=`M${x} ${y}h1v1h-1z`;
+  return`<svg viewBox="-4 -4 ${N+8} ${N+8}" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" role="img" aria-label="QR code to join"><rect x="-4" y="-4" width="${N+8}" height="${N+8}" fill="#fff"/><path d="${d}" fill="#1d1838"/></svg>`;
+}
+
+let wIv=0,wLast='',wFirstId='',wState=null;
+if(!AND){$('#wStart').hidden=true;$('#wGet').hidden=false;$('#wIntro').textContent="Wi-Fi buzzers work in the Android app. Your phone hosts the game, and players just scan a QR code to buzz from their own phone's browser. They don't need the app or internet."}
+$('#wGet').addEventListener('click',()=>{$('#shr').hidden=false});
+$('#wStart').addEventListener('click',()=>{
+  if(!AND)return;A();let u='';try{u=AND.hostStart()}catch(e){}
+  if(!u){$('#wMsg').textContent='Could not start. Connect this phone to Wi-Fi or turn on its hotspot, then try again.';return}
+  $('#wMsg').textContent='';$('#wOff').hidden=true;$('#wOn').hidden=false;$('#wQr').innerHTML=qrSvg(u);$('#wUrl').textContent=u;
+  wLast='';wFirstId='';clearInterval(wIv);wIv=setInterval(wPoll,250);wPoll();
+});
+function wPoll(){
+  let j='';try{j=AND.hostState()}catch(e){}
+  if(!j||j===wLast)return;wLast=j;const s=wState=JSON.parse(j),f=s.buzz[0];
+  if(f&&f.id!==wFirstId){SB.buzzer();vib(80)}wFirstId=f?f.id:'';
+  $('#wFirst').textContent=f?`${f.name} is first!`:s.locked?'Buzzers locked.':'Waiting for buzzes...';
+  $('#wJudge').hidden=!f;
+  $('#wList').innerHTML=s.buzz.map((b,i)=>`<li><span>${i+1}. ${esc(b.name)}</span><span>${i?'+'+(b.ms/1000).toFixed(2)+' s':'first'}</span></li>`).join('');
+  $('#wLock').textContent=s.locked?'Unlock buzzers':'Lock buzzers';
+  $('#wCount').textContent=`${s.players.length} player${s.players.length===1?'':'s'} joined.`;
+  $('#wPl').innerHTML=s.players.length?s.players.slice().sort((a,b)=>b.score-a.score).map(p=>`<div class="wp"><i class="${p.on?'on':''}"></i><span>${esc(p.name)}</span><b>${p.score}</b><button data-sc="${esc(p.id)}" data-d="-1" aria-label="Minus one">-1</button><button data-sc="${esc(p.id)}" data-d="1" aria-label="Plus one">+1</button></div>`).join(''):'<p class="note" style="margin:0">No players yet. Have them scan the QR code.</p>';
+}
+const wDo=fn=>{try{fn()}catch(e){}wPoll()};
+$('#wOk').addEventListener('click',()=>{const f=wState&&wState.buzz[0];if(!f)return;SB.ding();wDo(()=>{AND.hostScore(f.id,1);AND.hostNext()})});
+$('#wNo').addEventListener('click',()=>{SB.wrong();wDo(()=>AND.hostWrong())});
+$('#wNext').addEventListener('click',()=>wDo(()=>AND.hostNext()));
+$('#wLock').addEventListener('click',()=>wDo(()=>AND.hostLock(!(wState&&wState.locked))));
+$('#wPl').addEventListener('click',e=>{const b=e.target.closest('[data-sc]');if(b)wDo(()=>AND.hostScore(b.dataset.sc,+b.dataset.d))});
+$('#wStop').addEventListener('click',()=>{try{AND.hostStop()}catch(e){}clearInterval(wIv);$('#wOn').hidden=true;$('#wOff').hidden=false});
+
+/* novelty buttons */
+let cdIv=0,cdCancel=null,panicN=0;
+const flash=()=>{const f=$('#flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go')};
+const shake=()=>{document.body.classList.remove('shake');void document.body.offsetWidth;document.body.classList.add('shake')};
+function fxMsg(title,text,sub){clearInterval(cdIv);cdIv=0;cdCancel=null;$('#fx').hidden=false;$('#fxT').textContent=title;$('#fxN').textContent=text;$('#fxN').className='txt';$('#fxS').textContent=sub||'';$('#fxC').textContent='OK';$('#fxC').focus()}
+function countdown(title,n,done,cancel){
+  A();let k=n;$('#fx').hidden=false;$('#fxT').textContent=title;$('#fxN').className='';$('#fxN').textContent=k;$('#fxS').textContent='';$('#fxC').textContent='Cancel';cdCancel=cancel;SB.beep();$('#fxC').focus();
+  clearInterval(cdIv);cdIv=setInterval(()=>{k--;if(k<=0){clearInterval(cdIv);cdIv=0;done()}else{$('#fxN').textContent=k;SB.beep();vib(40)}},1000);
+}
+$('#fxC').addEventListener('click',()=>{if(cdIv){clearInterval(cdIv);cdIv=0;const c=cdCancel;cdCancel=null;c&&c()}else $('#fx').hidden=true});
+$('#nPanic').addEventListener('click',()=>{
+  A();panicN++;SB.siren();flash();vib(400);
+  $('#nPanicM').textContent=pick(['Panic level: Monday morning.','Nag-panic na. Okay lang. Breathe in for 4.','Emergency snack protocol: activated.','Calling for help... your inner calm did not answer.','Deadline detected. Hiding under the desk.','Relax mode loading... 3%','Panic sent to: nobody. Chill ka lang.','Kalma. May kape pa naman.']);
+  if(panicN%3===0)$('#nPanicM').innerHTML=esc($('#nPanicM').textContent)+' <button class="lnk" id="nCalm">Try a calm minute?</button>';
+});
+$('#nPanicM').addEventListener('click',e=>{if(e.target.id==='nCalm')sesOpen('sos')});
+const lk={cover:false,key:false};
+function lkRender(){$('#nCover').classList.toggle('open',lk.cover);$('#ledC').classList.toggle('on',lk.cover);$('#ledK').classList.toggle('on',lk.key);$('#nKey').setAttribute('aria-pressed',lk.key)}
+$('#nCover').addEventListener('click',()=>{lk.cover=!lk.cover;SB.click();lkRender();$('#nLaunchM').textContent=lk.cover?(lk.key?'Ready. Your finger, your responsibility.':'Cover open. Now turn the key.'):'Cover closed. Phew.'});
+$('#nKey').addEventListener('click',()=>{lk.key=!lk.key;SB.click();vib(30);lkRender();$('#nLaunchM').textContent=lk.key?(lk.cover?'ARMED. Hands where I can see them.':'Armed. Open the cover too.'):'Disarmed. Everyone breathe.'});
+$('#nLaunch').addEventListener('click',()=>{
+  if(!lk.cover||!lk.key){SB.wrong();$('#nLaunchM').textContent='Safety first! Open the cover and turn the key.';return}
+  countdown('Pandesal launch in',5,()=>{SB.boom();shake();vib(700);lk.cover=lk.key=false;lkRender();
+    fxMsg('Launch report',pick(['A dozen warm pandesal landed on the boss’s desk.','Launch failed: the rocket went on a coffee break.','Target hit: your inbox. Zero emails left. Joke lang.','The missile was a paper plane. It landed on the printer.','Rocket turned back mid-air. It said: break ka muna.','Delivered: one (1) ensaymada. Payload secure.','Your worries were launched into space. Bye, worries.']),'Mission complete. Please return the key to the guard.');
+    $('#nLaunchM').textContent='Open the cover. Turn the key. Press. Regret nothing.'},
+  ()=>{fxMsg('Launch cancelled','Wise choice.','The pandesal stays in the bakery.')});
+});
+const DNP={1:'Hala, pinindot mo.',2:'Sabi nang huwag, eh.',3:'Okay, that’s three. Isusumbong kita kay Mama.',5:'Congratulations! You unlocked: nothing.',7:'Bakit ang kulit?',10:'Achievement unlocked: Matigas ang Ulo.',15:'Fine. Press all you want. I’m not mad. (I’m a little mad.)',20:'Seriously. Take a break.',30:'Thirty presses. The button needs a break too.',50:'Fifty. You win. Here’s your prize: nothing ulit.'};
+$('#nDnp').addEventListener('click',()=>{A();S.dnp=(S.dnp|0)+1;save();const n=S.dnp;(DNP[n]?SB.wrong:SB.beep)();vib(60);if(n%10===0)shake();$('#nDnpM').textContent=(DNP[n]||pick(['Huwag nga sabi.','...','Nakikita kita.','Ang tigas talaga.','Hindi ako natutuwa.']))+` (Pressed ${n} time${n===1?'':'s'}.)`});
+let guard=false;
+$('#nGuard').addEventListener('click',()=>{guard=!guard;SB.click();$('#nGuard').setAttribute('aria-pressed',guard);$('#nGuard').textContent=guard?'Guard up':'Lift guard';$('#nSdM').textContent=guard?'Guard is up. The switch is right there. Just saying.':'Lift the guard first. Safety is important, even for self-destruct.'});
+$('#nLever').addEventListener('click',()=>{
+  if(!guard){SB.wrong();$('#nSdM').textContent='Locked! Lift the guard first.';return}
+  const L=$('#nLever');L.setAttribute('aria-checked','true');SB.click();
+  const off=()=>{L.setAttribute('aria-checked','false');guard=false;$('#nGuard').setAttribute('aria-pressed','false');$('#nGuard').textContent='Lift guard'};
+  countdown('Self-destruct in',5,()=>{SB.boom();flash();shake();vib(900);off();fxMsg('Self-destruct complete','Joke lang! Break ka muna.','Nothing was harmed. Except maybe your nerves.')},
+    ()=>{off();fxMsg('Self-destruct cancelled','Phew. Close one.','Your phone thanks you.')});
+});
+function bossSheet(){const items=['Office supplies','Travel','Client meals','Software licenses','Coffee (critical)','Printer ink','Training','Contingency','Utilities','Snacks for morale','Overtime','Repairs','Consultants','Shipping','Marketing','Subscriptions','Equipment','Insurance','Misc.','Team building','Rent','Courier','Parking','Internet','Cleaning','Security','Bank fees','Postage','Uniforms','Seminars'];
+  let x=7;const r=()=>{x=x*16807%2147483647;return x};const f=v=>v.toLocaleString('en-US');
+  let h='<table><tr><th></th>'+'ABCDEFGH'.split('').map(c=>`<th>${c}</th>`).join('')+'</tr><tr><th>1</th><td>Item</td><td>Jan</td><td>Feb</td><td>Mar</td><td>Q1 total</td><td>Budget</td><td>Variance</td><td>%</td></tr>';
+  items.forEach((it,i)=>{const a=1000+r()%90000,b=1000+r()%90000,c=1000+r()%90000,t=a+b+c,bu=Math.round(t*(.9+(r()%30)/100));h+=`<tr><th>${i+2}</th><td>${it}</td><td>${f(a)}</td><td>${f(b)}</td><td>${f(c)}</td><td>${f(t)}</td><td>${f(bu)}</td><td>${f(bu-t)}</td><td>${((bu-t)/bu*100).toFixed(1)}%</td></tr>`});
+  return h+'</table>'}
+$('#nBoss').addEventListener('click',()=>{$('#nBoss').classList.add('on');$('#bossT').innerHTML=bossSheet();$('#boss').hidden=false});
+$('#boss').addEventListener('click',()=>{$('#boss').hidden=true;$('#nBoss').classList.remove('on')});
+let bnBusy=false;
+const BN=['Oo, go!','Hindi muna.','Bahala na si Batman.','Tanong mo kay Mama.','Kain muna, tsaka na.','Sure na sure!','Itulog mo muna ’yan.','Ask again after merienda.','Oo, pero dahan-dahan.','Ayoko, pero sige.'];
+$('#nBn').addEventListener('click',()=>{if(bnBusy)return;A();bnBusy=true;let k=0;const iv=setInterval(()=>{$('#nBnA').textContent=pick(BN);fx.tick(2400);if(++k>12){clearInterval(iv);$('#nBnA').textContent=pick(BN);SB.ding();vib(60);bnBusy=false}},70)});
+const SBL=[['rimshot','Ba-dum-tss'],['trombone','Sad trombone'],['applause','Applause'],['horn','Air horn'],['crickets','Crickets'],['drumroll','Drumroll'],['ding','Tama!'],['wrong','Mali!']];
+$('#nSb').innerHTML=SBL.map(([k,n])=>`<button data-sbk="${k}">${n}</button>`).join('');
+$('#nSb').addEventListener('click',e=>{const b=e.target.closest('[data-sbk]');if(b){A();SB[b.dataset.sbk]()}});
+
 /* tabs */
 let curTab='calm';
-function show(n){if(n==='breathe')n='calm';if(!['calm','fidget','soothe','mood','breaks'].includes(n))n='calm';curTab=n;n==='soothe'?dStart():dStop();$$('.view').forEach(v=>v.hidden=v.id!=='v-'+n);$$('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.tab===n))}
+function show(n){if(n==='breathe')n='calm';if(!['calm','fidget','buttons','soothe','mood','breaks'].includes(n))n='calm';curTab=n;n==='soothe'?dStart():dStop();$$('.view').forEach(v=>v.hidden=v.id!=='v-'+n);$$('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.tab===n))}
 const go=n=>{show(n);try{location.hash=n}catch(e){}};
 $$('.tab').forEach(t=>t.addEventListener('click',()=>go(t.dataset.tab)));
 $('#pill').addEventListener('click',()=>go('breaks'));
 window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
 document.addEventListener('visibilitychange',()=>{loop();document.hidden?dStop():curTab==='soothe'&&dStart()});
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#ses').hidden)sesClose();$('#shr').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#ses').hidden)sesClose();$('#shr').hidden=true;$('#boss').hidden=true;if(!cdIv)$('#fx').hidden=true});
 
 $('#ver').textContent='v'+VER;
-setMute();render();renderSet();renderToday();bSel('calm');renderSnd();renderMood();setVoice();show(location.hash.slice(1));
+setMute();render();renderSet();renderToday();bSel('calm');renderSnd();renderMood();setVoice();zRender();zNext();show(location.hash.slice(1));
 if(T.phase==='break'){tipI=Math.floor(Math.random()*TIPS.length);showOv()}
 loop();setInterval(loop,500);
 }
