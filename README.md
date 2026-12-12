@@ -1,5 +1,7 @@
 # Break ka muna
 
+New here? Read the [user guide](USER_GUIDE.md). Printable download card: `qr-card.html`.
+
 Anti-stress app: calm minute, grounding, body relaxation, breathing, mood check-ins and journal,
 soothing sounds, fidget maker and break reminders.
 

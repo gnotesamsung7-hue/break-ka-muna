@@ -30,6 +30,10 @@ import java.io.InputStream;
 
 import androidx.webkit.WebViewAssetLoader;
 
+import com.google.mlkit.vision.barcode.common.Barcode;
+import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions;
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanning;
+
 public class MainActivity extends Activity {
     static final String CHANNEL = "breaks";
     static final String HOST = "appassets.androidplatform.net";
@@ -107,6 +111,16 @@ public class MainActivity extends Activity {
         return PendingIntent.getBroadcast(this, 1, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
+    private void joinMsg(String text) {
+        web.post(() -> web.evaluateJavascript("window.onJoinMsg&&onJoinMsg(" + org.json.JSONObject.quote(text) + ")", null));
+    }
+
+    private void openPlayer(String raw) {
+        String url = BuzzServer.joinUrl(raw);
+        if (url == null) { joinMsg("That isn't a buzzer code. Scan the QR code on the host's phone."); return; }
+        startActivity(new Intent(this, PlayerActivity.class).putExtra("url", url));
+    }
+
     /** Methods the page can call as window.Android.* */
     class Bridge {
         @JavascriptInterface
@@ -151,6 +165,34 @@ public class MainActivity extends Activity {
                 am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
             else
                 am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+        }
+
+        @JavascriptInterface
+        public void setDarkBars(boolean dark) {
+            runOnUiThread(() -> {
+                int c = dark ? 0xFF15122A : 0xFFE8E2FF;
+                getWindow().setStatusBarColor(c);
+                getWindow().setNavigationBarColor(c);
+                int f = dark ? 0 : (android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+                getWindow().getDecorView().setSystemUiVisibility(f);
+            });
+        }
+
+        // ---- Wi-Fi buzzer player ----
+        @JavascriptInterface
+        public void scanJoin() {
+            runOnUiThread(() -> {
+                GmsBarcodeScannerOptions opts = new GmsBarcodeScannerOptions.Builder()
+                        .setBarcodeFormats(Barcode.FORMAT_QR_CODE).build();
+                GmsBarcodeScanning.getClient(MainActivity.this, opts).startScan()
+                        .addOnSuccessListener(code -> openPlayer(code.getRawValue()))
+                        .addOnFailureListener(e -> joinMsg("The scanner could not start. Type the address instead."));
+            });
+        }
+
+        @JavascriptInterface
+        public void joinUrl(String raw) {
+            runOnUiThread(() -> openPlayer(raw));
         }
 
         // ---- Wi-Fi buzzer host ----

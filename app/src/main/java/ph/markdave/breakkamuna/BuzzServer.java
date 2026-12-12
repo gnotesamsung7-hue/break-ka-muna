@@ -83,6 +83,34 @@ public class BuzzServer {
         return fallback;
     }
 
+    /**
+     * Turns what a player scanned or typed (e.g. "192.168.43.1:8080" or "http://192.168.43.1:8080/")
+     * into a buzzer address on the local network, or null if it isn't one.
+     */
+    public static String joinUrl(String raw) {
+        if (raw == null) return null;
+        String s = raw.trim();
+        if (s.startsWith("http://")) s = s.substring(7);
+        int slash = s.indexOf('/');
+        if (slash >= 0) s = s.substring(0, slash);
+        String host = s; int port = 8080;
+        int colon = s.indexOf(':');
+        if (colon >= 0) {
+            host = s.substring(0, colon);
+            try { port = Integer.parseInt(s.substring(colon + 1)); } catch (Exception e) { return null; }
+            if (port < 1 || port > 65535) return null;
+        }
+        String[] p = host.split("\\.");
+        if (p.length != 4) return null;
+        int[] o = new int[4];
+        for (int i = 0; i < 4; i++) {
+            try { o[i] = Integer.parseInt(p[i]); } catch (Exception e) { return null; }
+            if (o[i] < 0 || o[i] > 255) return null;
+        }
+        boolean local = o[0] == 10 || (o[0] == 172 && o[1] >= 16 && o[1] <= 31) || (o[0] == 192 && o[1] == 168);
+        return local ? "http://" + host + ":" + port + "/" : null;
+    }
+
     // ---- host controls ----
     public synchronized void next() { round++; buzzes.clear(); blocked.clear(); locked = false; }
     public synchronized void lock(boolean b) { locked = b; }
