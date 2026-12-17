@@ -18,6 +18,8 @@ import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.speech.tts.TextToSpeech;
 import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
@@ -39,6 +41,8 @@ public class MainActivity extends Activity {
     static final String HOST = "appassets.androidplatform.net";
 
     private WebView web;
+    private static final int PICK_FILE = 4201;
+    private ValueCallback<Uri[]> fileCb;   // NEON DECK tab: "Replace MP3 / Audio" file picker
     private TextToSpeech tts;
     private boolean ttsReady = false;
     private boolean askedNotify = false;
@@ -64,6 +68,24 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false);
         web.addJavascriptInterface(new Bridge(), "Android");
+        web.setWebChromeClient(new WebChromeClient() {
+            // Lets <input type="file"> open the phone's file picker (used by the NEON DECK tab).
+            @Override
+            public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
+                if (fileCb != null) fileCb.onReceiveValue(null);
+                fileCb = cb;
+                Intent i = new Intent(Intent.ACTION_GET_CONTENT);
+                i.addCategory(Intent.CATEGORY_OPENABLE);
+                i.setType("audio/*");
+                try {
+                    startActivityForResult(Intent.createChooser(i, "Pick a sound"), PICK_FILE);
+                } catch (Exception e) {
+                    fileCb = null;
+                    return false;
+                }
+                return true;
+            }
+        });
         web.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
@@ -244,5 +266,15 @@ public class MainActivity extends Activity {
             AlarmManager am = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
             am.cancel(alarmIntent());
         }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode == PICK_FILE) {
+            if (fileCb != null) fileCb.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data));
+            fileCb = null;
+            return;
+        }
+        super.onActivityResult(requestCode, resultCode, data);
     }
 }

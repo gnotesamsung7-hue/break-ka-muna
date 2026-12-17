@@ -24,6 +24,8 @@
 - v1.4.0: light/dark toggle (sun/moon) + Settings (theme, Effects Full/Lite/Off, sound effects on/off + volume). Theme and FX saved in localStorage keys `bkm-theme`, `bkm-fx`, applied before first paint. Reduced motion defaults to Lite.
 - v1.4.0: FX pack in the accent colour only: calm boot (full on first launch/update, 1 s after; tap skips), cursor reticle + lock-on bracket + trail (mouse), tap ripple + bracket (touch), soft UI sounds, CSS 3D hologram of the breath-ring logo on Calm (drag, pinch/scroll zoom; auto-rotate only in Full).
 - v1.4.0: Fredoka + Nunito (OFL) bundled as base64 woff2, no Google Fonts link. Palette 60/30/10: light #e8e2ff / #ffffff / #5b3df5, dark #15122a / #221d3d / #a28cff.
+- v1.5.0: **Neon Deck** tab = the NEON DECK soundboard (`assets/neondeck.html`, also delivered standalone as `soundboard.html`) in an iframe, loaded on first visit. `?embed=1&theme=&fx=` hides its own boot and theme/effects controls; the app posts `{type:'bkm-look',theme,fx}` on theme/FX change. Its data uses its own keys (`neondeck-meta`, `neondeck-ui`, IndexedDB `neondeck`). Deck sounds keep playing on other tabs (backing music during quizzes); Stop All / Esc stops them.
+- v1.5.0: MainActivity now has a WebChromeClient with `onShowFileChooser` (ACTION_GET_CONTENT, `audio/*`) so `<input type=file>` works in the WebView; result via `onActivityResult`.
 - Name kept as "Break ka muna" (existing app; not renamed).
 - QR for the join address is drawn by a small built-in encoder (`qrSvg`, byte mode, level L, versions 1–5), tested to decode.
 

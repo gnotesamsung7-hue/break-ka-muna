@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEON DECK</title>
+<script>
+/* Theme + effects level before first paint (no wrong-theme flash). Dark by default. */
+try {
+  var r = document.documentElement, q = new URLSearchParams(location.search), emb = q.get('embed') === '1';
+  var t = emb ? q.get('theme') : localStorage.getItem('neondeck-theme'), f = emb ? q.get('fx') : localStorage.getItem('neondeck-fx');
+  if (emb) r.classList.add('embed');
+  r.dataset.theme = t === 'light' ? 'light' : 'dark';
+  r.dataset.fx = (f === 'full' || f === 'lite' || f === 'off') ? f : (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'lite' : 'full');
+} catch (e) { document.documentElement.dataset.theme = 'dark'; document.documentElement.dataset.fx = 'lite'; }
+if (document.documentElement.dataset.fx !== 'off' && !document.documentElement.classList.contains('embed')) document.documentElement.classList.add('booting');
+</script>
+<style>
+/* =========================================================================
+   NEON DECK styles
+   Palette 60/30/10 (same accent hue in both themes):
+     dark : background #090d14 / surface #111925 / accent #00f0ff
+     light: background #eef3f9 / surface #ffffff / accent #00808a
+   Pad neon accents: cyan, magenta, lime, amber, violet, coral.
+   Fonts: system sans for text, system monospace for readouts and titles.
+   Spacing on an 8px grid.
+   ========================================================================= */
+:root{
+  --bg:#eef3f9; --surface:#ffffff; --surface2:#f5f8fc; --line:#cdd8e6; --ink:#0b1420; --mute:#46586e;
+  --acc:#00808a; --accGlow:rgba(0,150,165,.35); --onAcc:#ffffff;
+  --ok:#1d7f0c; --warn:#9a6a00; --err:#c4321f;
+  --mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  color-scheme:light;
+}
+[data-theme="dark"]{
+  --bg:#090d14; --surface:#111925; --surface2:#0d141e; --line:#22324a; --ink:#e6f1ff; --mute:#8fa3bb;
+  --acc:#00f0ff; --accGlow:rgba(0,240,255,.45); --onAcc:#04121a;
+  --ok:#39ff14; --warn:#ffb700; --err:#ff5400;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans);overflow-x:hidden}
+button,select,input{font:inherit;color:inherit}
+button,select{min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--surface);padding:0 16px;cursor:pointer;font-weight:600}
+button:hover,select:hover{border-color:var(--acc)}
+button:focus-visible,select:focus-visible,input:focus-visible,.pad:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--onAcc)}
+.pri{background:var(--acc);border-color:var(--acc);color:var(--onAcc)}
+.danger{border-color:color-mix(in srgb,var(--err) 60%,var(--line));color:var(--err)}
+kbd{font:12px var(--mono);border:1px solid currentColor;border-radius:4px;padding:0 4px;margin-left:8px;opacity:.85}
+.ib{width:40px;padding:0;display:inline-grid;place-items:center}
+.ib svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mono{font-family:var(--mono)}
+input[type=range]{accent-color:var(--acc);height:24px}
+.app{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:16px 16px 32px}
+
+/* ---- top bar ---- */
+.bar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:8px 16px;background:color-mix(in srgb,var(--surface) 88%,transparent);border:1px solid var(--line);border-radius:16px}
+.brand{display:flex;align-items:center;gap:8px}
+.brand h1{font:700 24px/1 var(--mono);letter-spacing:.08em;margin:0}
+.ver{font:12px var(--mono);color:var(--mute)}
+.led{width:12px;height:12px;border-radius:50%;background:var(--mute);flex:none}
+.led.ready{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.led.play{background:var(--acc);box-shadow:0 0 10px var(--acc)}
+.led.mute{background:var(--warn);box-shadow:0 0 8px var(--warn)}
+.stat{font:12px var(--mono);color:var(--mute);white-space:nowrap}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.vol{display:flex;align-items:center;gap:8px}
+.vol input{width:120px}
+.vol span{width:40px;text-align:right;font-size:13px}
+
+/* ---- monitor strip: hologram + readouts + spectrum ---- */
+.mon{display:grid;grid-template-columns:120px minmax(0,1fr) minmax(0,1.4fr);gap:16px;align-items:stretch;margin:16px 0}
+.panel{background:color-mix(in srgb,var(--surface) 88%,transparent);border:1px solid var(--line);border-radius:16px;padding:16px}
+.holo{position:relative;height:120px;border-radius:16px;border:1px solid var(--line);background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--acc) 14%,var(--surface2)),var(--surface2) 70%);perspective:420px;overflow:hidden;touch-action:none;cursor:grab}
+.holo::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,color-mix(in srgb,var(--acc) 12%,transparent) 0 1px,transparent 1px 3px);pointer-events:none}
+.cube{position:absolute;left:50%;top:40%;width:56px;height:56px;margin:-28px 0 0 -28px;transform-style:preserve-3d}
+.cube i{position:absolute;inset:0;border:2px solid var(--acc);background:color-mix(in srgb,var(--acc) 8%,transparent);box-shadow:0 0 12px var(--accGlow),inset 0 0 10px var(--accGlow);display:flex;align-items:flex-end;justify-content:center;gap:4px;padding:8px}
+.cube i:nth-child(1){transform:translateZ(28px)}
+.cube i:nth-child(2){transform:rotateY(180deg) translateZ(28px)}
+.cube i:nth-child(3){transform:rotateY(90deg) translateZ(28px)}
+.cube i:nth-child(4){transform:rotateY(-90deg) translateZ(28px)}
+.cube i:nth-child(5){transform:rotateX(90deg) translateZ(28px)}
+.cube i:nth-child(6){transform:rotateX(-90deg) translateZ(28px)}
+.cube b{width:6px;background:var(--acc);box-shadow:0 0 6px var(--acc)}
+.hcone{position:absolute;left:50%;bottom:0;width:100px;height:40px;margin-left:-50px;background:linear-gradient(to top,var(--accGlow),transparent);clip-path:polygon(38% 100%,62% 100%,100% 0,0 0);pointer-events:none}
+.hbase{position:absolute;left:50%;bottom:6px;width:56px;height:8px;margin-left:-28px;border-radius:50%;background:var(--acc);box-shadow:0 0 12px var(--acc)}
+html[data-fx="full"] .cube{animation:flick 6s infinite}
+@keyframes flick{0%,92%,100%{opacity:1}94%{opacity:.7}96%{opacity:.95}}
+html[data-fx="off"] .holo{display:none}
+html[data-fx="off"] .mon{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}
+.read{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-content:center}
+.read div{display:grid;gap:0}
+.read small{font:12px var(--mono);color:var(--mute)}
+.read b{font:700 24px/1.1 var(--mono);font-variant-numeric:tabular-nums}
+#spec{width:100%;height:88px;display:block}
+
+/* ---- pads ---- */
+.grid{display:grid;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));gap:16px}
+.pad{--c:#00f0ff;position:relative;min-height:128px;border-radius:16px;padding:16px;background:var(--surface);border:1px solid color-mix(in srgb,var(--c) 45%,var(--line));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 10%,transparent);cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;overflow:hidden;transition:transform .06s,box-shadow .2s}
+.pad:hover{box-shadow:0 0 0 1px var(--c),0 0 18px color-mix(in srgb,var(--c) 35%,transparent)}
+.pad:active{transform:scale(.98)}
+.pad.on{box-shadow:0 0 0 2px var(--c),0 0 28px color-mix(in srgb,var(--c) 55%,transparent)}
+.pad.hit::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 60%,color-mix(in srgb,var(--c) 45%,transparent),transparent 70%);animation:pulse .45s ease-out forwards;pointer-events:none}
+@keyframes pulse{from{opacity:1}to{opacity:0}}
+.pad.empty{border-style:dashed}
+.pad.drop{outline:2px dashed var(--c);outline-offset:-6px}
+.edit .pad{animation:wob 1.6s ease-in-out infinite}
+@keyframes wob{50%{transform:rotate(.4deg)}}
+.key{position:absolute;left:12px;top:12px;font:700 13px var(--mono);min-width:28px;height:28px;padding:0 8px;display:grid;place-items:center;border-radius:6px;background:color-mix(in srgb,var(--c) 16%,var(--surface2));color:var(--ink);border:1px solid color-mix(in srgb,var(--c) 50%,transparent)}
+.gear{position:absolute;right:8px;top:8px;width:40px;height:40px;min-height:40px;padding:0;border:0;background:transparent;display:grid;place-items:center;color:var(--mute)}
+.gear:hover{color:var(--ink)}
+.gear svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2}
+.lbl{font:700 18px/1.2 var(--mono);color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+[data-theme="dark"] .lbl{color:color-mix(in srgb,var(--c) 70%,#fff)}
+.meta{display:flex;gap:8px;align-items:center;font:12px var(--mono);color:var(--mute);white-space:nowrap}
+.meta svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2}
+.src{font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prog{position:absolute;left:0;right:0;bottom:0;height:4px;background:color-mix(in srgb,var(--c) 12%,transparent)}
+.prog i{display:block;height:100%;width:calc(var(--p,0)*100%);background:var(--c);box-shadow:0 0 8px var(--c)}
+.hint{color:var(--mute);font-size:13px;text-align:center;margin:16px 0 0}
+
+/* ---- modals + toast ---- */
+.modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:color-mix(in srgb,var(--bg) 70%,transparent)}
+.card{width:min(100%,480px);max-height:calc(100vh - 32px);overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:24px;display:grid;gap:16px;box-shadow:0 16px 48px rgba(0,0,0,.35)}
+.card h2{font:700 20px var(--mono);margin:0}
+.fld{display:grid;gap:8px}
+.fld>span,.lab{font-size:13px;font-weight:700;color:var(--mute)}
+.txt{min-height:40px;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface2)}
+.sw{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.swc{width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;background:var(--c);border:3px solid var(--surface);box-shadow:0 0 0 1px var(--line)}
+.swc[aria-pressed="true"]{box-shadow:0 0 0 3px var(--ink);background:var(--c)}
+input[type=color]{width:40px;height:40px;padding:0;border:1px solid var(--line);border-radius:8px;background:none}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tgl{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:40px}
+.tgl input{width:20px;height:20px;accent-color:var(--acc)}
+.warnmsg{color:var(--warn);font-size:13px}
+.note{color:var(--mute);font-size:13px;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:80;max-width:calc(100% - 32px);background:var(--surface);color:var(--ink);border:1px solid var(--acc);border-radius:8px;padding:8px 16px;box-shadow:0 0 18px var(--accGlow);font-size:14px}
+#toast.err{border-color:var(--err);box-shadow:0 0 18px color-mix(in srgb,var(--err) 40%,transparent)}
+
+/* ---- FX: infinite background ---- */
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.6}
+html[data-fx="off"] #bg{display:none}
+
+/* ---- FX: boot sequence ---- */
+#boot{display:none;position:fixed;inset:0;z-index:200;background:var(--bg);place-items:center;transition:opacity .2s}
+html.booting #boot{display:grid}
+#boot.out{opacity:0}
+.bt{display:grid;justify-items:center;gap:16px;text-align:center;padding:24px}
+.bt-eq{display:flex;align-items:flex-end;gap:8px;height:64px}
+.bt-eq b{width:12px;background:var(--acc);box-shadow:0 0 10px var(--acc);border-radius:2px;animation:eq .9s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes eq{from{height:0}}
+.bt-name{font:700 32px/1 var(--mono);letter-spacing:.12em}
+.bt-lines{min-height:88px;font:13px var(--mono);color:var(--mute);display:grid;gap:2px;text-align:left}
+.bt-lines b{color:var(--ok)}
+.bt-bar{width:240px;height:4px;background:var(--line);border-radius:2px;overflow:hidden}
+.bt-bar i{display:block;height:100%;width:0;background:var(--acc);box-shadow:0 0 8px var(--acc)}
+.bt-sm{font:12px var(--mono);color:var(--mute)}
+
+/* ---- FX: cursor HUD ---- */
+#hudR,#hudB{position:fixed;left:0;top:0;pointer-events:none;display:none}
+#hudR{z-index:301;width:24px;height:24px;margin:-12px 0 0 -12px;border:2px solid var(--acc);border-radius:50%;box-shadow:0 0 10px var(--accGlow)}
+#hudR::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:var(--acc)}
+html.hud #hudR{display:block}
+html.hud,html.hud *{cursor:none!important}
+html.hud input[type=text],html.hud .txt{cursor:text!important}
+#hudB{display:block;z-index:300;opacity:0;transition:opacity .12s;--k:var(--acc);background:linear-gradient(var(--k),var(--k)) left top/12px 2px no-repeat,linear-gradient(var(--k),var(--k)) left top/2px 12px no-repeat,linear-gradient(var(--k),var(--k)) right top/12px 2px no-repeat,linear-gradient(var(--k),var(--k)) right top/2px 12px no-repeat,linear-gradient(var(--k),var(--k)) left bottom/12px 2px no-repeat,linear-gradient(var(--k),var(--k)) left bottom/2px 12px no-repeat,linear-gradient(var(--k),var(--k)) right bottom/12px 2px no-repeat,linear-gradient(var(--k),var(--k)) right bottom/2px 12px no-repeat}
+#hudB.on{opacity:1}
+.htr{position:fixed;left:0;top:0;width:6px;height:6px;margin:-3px;border-radius:50%;background:var(--acc);pointer-events:none;z-index:299;opacity:0}
+.hrip{position:fixed;width:14px;height:14px;margin:-7px;border:2px solid var(--acc);border-radius:50%;pointer-events:none;z-index:302;animation:hrip .45s ease-out forwards}
+@keyframes hrip{to{transform:scale(5);opacity:0}}
+
+@media (max-width:860px){.mon{grid-template-columns:96px minmax(0,1fr)}.mon .spec{grid-column:1/-1}.holo{height:96px}html[data-fx="off"] .mon{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.app{padding:8px 8px 24px}.grid{gap:8px}.pad{min-height:104px;padding:12px}.lbl{font-size:15px}.vol input{width:96px}.brand h1{font-size:20px}.bar{padding:8px}}
+@media (max-width:480px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.pad{min-height:128px;padding-top:48px}.gear{right:2px;top:2px}.key{left:8px;top:8px}}
+/* embedded in Break ka muna: theme + effects come from the app's own Settings */
+html.embed #themeB,html.embed .noemb{display:none!important}
+html.embed .app{padding:12px 12px 24px}
+@media (max-width:480px){html.embed .mon .spec{display:none}}
+@media (prefers-reduced-motion:reduce){.edit .pad,.cube{animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+
+<div id="boot" aria-hidden="true"><div class="bt">
+  <div class="bt-eq"><b style="height:24px"></b><b style="height:48px;animation-delay:.08s"></b><b style="height:64px;animation-delay:.16s"></b><b style="height:40px;animation-delay:.24s"></b><b style="height:56px;animation-delay:.32s"></b></div>
+  <div class="bt-name">NEON DECK</div>
+  <div class="bt-lines" id="btL"></div>
+  <div class="bt-bar"><i id="btP"></i></div>
+  <div class="bt-sm" id="btV"></div><div class="bt-sm">Tap or press any key to skip</div>
+</div></div>
+<div id="hudR"></div><div id="hudB"></div>
+
+<div class="app" id="app">
+  <!-- ===== Top bar ===== -->
+  <header class="bar">
+    <div class="brand"><span class="led" id="led"></span><h1>NEON DECK</h1><span class="ver" id="ver"></span><span class="stat" id="stat">TAP TO ARM AUDIO</span></div>
+    <div class="ctl">
+      <div class="vol">
+        <button class="ib" id="muteB" aria-pressed="false" aria-label="Mute"><svg viewBox="0 0 24 24" id="muteI"></svg></button>
+        <input type="range" id="master" min="0" max="100" aria-label="Master volume"><span class="mono" id="masterV"></span>
+      </div>
+      <button class="danger" id="stopB">Stop All<kbd>Esc</kbd></button>
+      <button id="editB" aria-pressed="false">Edit Mode</button>
+      <select id="gridS" aria-label="Grid size"><option value="3x3">Grid 3 × 3</option><option value="4x3">Grid 4 × 3</option><option value="4x4">Grid 4 × 4</option><option value="custom" hidden>Custom</option></select>
+      <button id="addB">+ Add Pad</button>
+      <button id="resetB">Reset Board</button>
+      <button class="ib" id="themeB" aria-label="Switch theme"><svg viewBox="0 0 24 24" id="themeI"></svg></button>
+      <button class="ib" id="setB" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+    </div>
+  </header>
+
+  <!-- ===== Monitor: hologram, readouts, spectrum ===== -->
+  <section class="mon">
+    <div class="holo" id="holo" aria-label="Spinning NEON DECK hologram. Drag to turn it."><div class="hcone"></div><div class="hbase"></div>
+      <div class="cube" id="cube"><i><b style="height:12px"></b><b style="height:24px"></b><b style="height:16px"></b></i><i><b style="height:20px"></b><b style="height:10px"></b><b style="height:24px"></b></i><i></i><i></i><i></i><i></i></div>
+    </div>
+    <div class="panel read"><div><small>VOICES</small><b id="rVoices">0</b></div><div><small>PADS</small><b id="rPads">0</b></div><div><small>MASTER</small><b id="rMaster">0</b></div></div>
+    <div class="panel spec"><canvas id="spec" aria-label="Live sound level"></canvas></div>
+  </section>
+
+  <!-- ===== Pads ===== -->
+  <main class="grid" id="grid" aria-label="Sound pads"></main>
+  <p class="hint">Drop an audio file on any pad. Hotkeys work anywhere. <b>Esc</b> stops everything.</p>
+</div>
+
+<!-- ===== Pad Editor ===== -->
+<div class="modal" id="ed" hidden role="dialog" aria-modal="true" aria-labelledby="edT">
+  <div class="card">
+    <h2 id="edT">Edit pad</h2>
+    <label class="fld"><span>Label</span><input class="txt" type="text" id="edLabel" maxlength="24" autocomplete="off"></label>
+    <div class="fld"><span class="lab">Color</span><div class="sw" id="edSw"></div></div>
+    <div class="fld"><span class="lab">Hotkey</span>
+      <div class="row"><button id="edKey" class="mono">Q</button><span class="note" id="edKeyHint">Tap, then press a key.</span></div>
+      <div class="row" id="edConflict" hidden><span class="warnmsg" id="edConflictMsg"></span><button id="edSwap">Swap keys</button><button id="edKeep">Cancel</button></div>
+    </div>
+    <label class="fld"><span>Volume <b class="mono" id="edVolV"></b></span><input type="range" id="edVol" min="0" max="100"></label>
+    <label class="tgl"><span class="lab">Loop (for backing tracks)</span><input type="checkbox" id="edLoop"></label>
+    <div class="fld"><span class="lab">Audio</span><span class="note" id="edSrc"></span>
+      <div class="row"><button id="edFile">Replace MP3 / Audio</button><button id="edClear">Clear Audio</button><button id="edTest">Test Play</button></div>
+      <input type="file" id="edFileIn" accept="audio/*,.mp3,.wav,.ogg,.m4a" hidden>
+    </div>
+    <button class="pri" id="edDone">Done</button>
+  </div>
+</div>
+
+<!-- ===== Settings ===== -->
+<div class="modal" id="set" hidden role="dialog" aria-modal="true" aria-labelledby="setT">
+  <div class="card">
+    <h2 id="setT">Settings</h2>
+    <p class="note emb-only" hidden>Theme and effects follow the Break ka muna settings.</p>
+    <div class="fld noemb"><span class="lab">Theme</span><div class="chips" id="sTheme"><button data-th="dark">Dark</button><button data-th="light">Light</button></div></div>
+    <div class="fld noemb"><span class="lab">Effects</span><div class="chips" id="sFx"><button data-fx="full">Full</button><button data-fx="lite">Lite</button><button data-fx="off">Off</button></div>
+      <p class="note">Full: intro, cursor glow, moving grid and a spinning hologram. Lite: nothing moves on its own. Off: plain screen.</p></div>
+    <div class="fld"><span class="lab">Interface sounds</span>
+      <label class="tgl"><span>Button clicks and beeps</span><input type="checkbox" id="sUi"></label>
+      <label class="row"><span class="note">Volume</span><input type="range" id="sUiVol" min="0" max="100" style="flex:1"></label>
+      <p class="note">This does not change your pads. Pads use the master volume at the top.</p></div>
+    <div class="row noemb"><button id="sBoot">Play the intro again</button></div>
+    <p class="note">NEON DECK <span id="sVer"></span></p>
+    <button class="pri" id="setDone">Done</button>
+  </div>
+</div>
+
+<!-- ===== Confirm ===== -->
+<div class="modal" id="cf" hidden role="dialog" aria-modal="true" aria-labelledby="cfT">
+  <div class="card">
+    <h2 id="cfT">Reset the board?</h2>
+    <p class="note" style="font-size:15px">This removes all your uploaded sounds and pad settings. The six demo sounds come back.</p>
+    <div class="row"><button class="danger" id="cfYes">Reset Board</button><button id="cfNo">Cancel</button></div>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+(() => {
+'use strict';
+const VERSION = '1.0.0';
+const EMBED = R_IS_EMBED();
+function R_IS_EMBED() { return document.documentElement.classList.contains('embed') }
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const R = document.documentElement;
+const NEON = ['#00f0ff', '#ff007f', '#39ff14', '#ffb700', '#9d4edd', '#ff5400'];
+const KEYS = ['1','2','3','4','Q','W','E','R','A','S','D','F','Z','X','C','V','5','6','7','8','T','Y','U','I'];
+const MAX_PADS = 24, MAX_BYTES = 30 * 1024 * 1024, MAX_VOICES = 8;
+const GRIDS = { '3x3': [3, 9], '4x3': [4, 12], '4x4': [4, 16] };
+const DEMOS = [['airhorn', 'Airhorn'], ['buzzer', 'Buzzer'], ['ding', 'Ding'], ['boom', 'Sub Boom'], ['zap', 'Laser Zap'], ['glitch', 'Glitch Blip']];
+const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/* ============================== Toast ============================== */
+let toastT = 0;
+function toast(msg, isErr) {
+  const t = $('#toast'); t.textContent = msg; t.className = isErr ? 'err' : ''; t.hidden = false;
+  clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true }, 3400);
+}
+
+/* ============================== Storage ============================== */
+// Pad metadata + settings in localStorage (try/catch: sandboxed webviews may block it).
+// Uploaded audio as Blobs in IndexedDB; falls back to memory if IndexedDB is blocked.
+let lsOK = true;
+const lsGet = k => { try { return localStorage.getItem(k) } catch (e) { lsOK = false; return null } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v) } catch (e) { lsOK = false } };
+function defaults() {
+  const pads = [];
+  for (let i = 0; i < MAX_PADS; i++) {
+    const d = DEMOS[i];
+    pads.push({ id: 'p' + i, label: d ? d[1] : 'Pad ' + (i + 1), key: KEYS[i], color: NEON[i % NEON.length], vol: 80, loop: false,
+      kind: d ? 'demo' : 'empty', demo: d ? d[0] : '', fileName: '' });
+  }
+  return { grid: '4x3', cols: 4, count: 12, pads };
+}
+function loadMeta() {
+  let m = null;
+  try { m = JSON.parse(lsGet('neondeck-meta') || 'null') } catch (e) { m = null }
+  const d = defaults();
+  if (!m || !Array.isArray(m.pads)) return d;
+  m.pads = d.pads.map((p, i) => Object.assign(p, m.pads[i] || {}, { id: 'p' + i }));
+  m.count = Math.max(1, Math.min(MAX_PADS, m.count | 0 || 12)); m.cols = m.cols === 3 ? 3 : 4;
+  return m;
+}
+let meta = loadMeta();
+const saveMeta = () => lsSet('neondeck-meta', JSON.stringify(meta));
+let ui = Object.assign({ uiOn: true, uiVol: 50, bootV: '', master: 80, muted: false }, (() => { try { return JSON.parse(lsGet('neondeck-ui') || '{}') } catch (e) { return {} } })());
+const saveUi = () => lsSet('neondeck-ui', JSON.stringify(ui));
+
+let db = null; const memFiles = new Map();
+const idbReady = new Promise(res => {
+  try {
+    const rq = indexedDB.open('neondeck', 1);
+    rq.onupgradeneeded = () => rq.result.createObjectStore('audio');
+    rq.onsuccess = () => { db = rq.result; res(db) };
+    rq.onerror = rq.onblocked = () => res(null);
+  } catch (e) { res(null) }
+});
+function idb(mode, fn) {
+  return idbReady.then(d => d ? new Promise((res, rej) => {
+    try { const tx = d.transaction('audio', mode), st = tx.objectStore('audio'), rq = fn(st); tx.oncomplete = () => res(rq && rq.result); tx.onerror = () => rej(tx.error) } catch (e) { rej(e) }
+  }) : Promise.reject(new Error('no-idb')));
+}
+const putAudio = (id, rec) => idb('readwrite', s => s.put(rec, id)).catch(() => { memFiles.set(id, rec); throw new Error('mem') });
+const getAudio = id => memFiles.has(id) ? Promise.resolve(memFiles.get(id)) : idb('readonly', s => s.get(id)).catch(() => null);
+const delAudio = id => { memFiles.delete(id); return idb('readwrite', s => s.delete(id)).catch(() => {}) };
+const clearAudio = () => { memFiles.clear(); return idb('readwrite', s => s.clear()).catch(() => {}) };
+
+/* ============================== Audio Engine ============================== */
+// One AudioContext (created on the first tap/click/key), all pads -> master gain -> analyser -> speakers.
+let ac = null, master = null, analyser = null, uiGain = null;
+const buffers = new Map();               // pad id or 'demo:name' -> AudioBuffer
+const voices = {};                       // pad index -> [{src, g, start, dur, loop}]
+function ensureCtx() {
+  if (!ac) {
+    try {
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      master = ac.createGain(); analyser = ac.createAnalyser(); analyser.fftSize = 64;
+      master.connect(analyser); analyser.connect(ac.destination);
+      uiGain = ac.createGain(); uiGain.connect(ac.destination);
+      applyMaster(); applyUiVol();
+    } catch (e) { ac = null; toast('Sound is not available in this browser.', true); return null }
+  }
+  if (ac.state === 'suspended') ac.resume();
+  return ac;
+}
+function applyMaster() { if (master) master.gain.setTargetAtTime(ui.muted ? 0 : ui.master / 100, ac.currentTime, .01); updateStatus() }
+function applyUiVol() { if (uiGain) uiGain.gain.value = ui.uiOn ? ui.uiVol / 100 * .6 : 0 }
+
+async function getBuffer(i) {
+  const p = meta.pads[i];
+  if (p.kind === 'demo') {
+    const k = 'demo:' + p.demo;
+    if (!buffers.has(k)) buffers.set(k, await renderDemo(p.demo));
+    return buffers.get(k);
+  }
+  if (p.kind === 'file') {
+    if (buffers.has(p.id)) return buffers.get(p.id);
+    const rec = await getAudio(p.id);
+    if (!rec || !rec.blob) throw new Error('missing');
+    const buf = await ac.decodeAudioData(await rec.blob.arrayBuffer());
+    buffers.set(p.id, buf); return buf;
+  }
+  return null;
+}
+
+async function playPad(i) {
+  if (!ensureCtx()) return;
+  const p = meta.pads[i];
+  if (p.kind === 'empty') { uiSnd('err'); toast(`Pad ${p.key} is empty. Drop an audio file on it, or tap its gear.`); return }
+  if (p.loop && voices[i] && voices[i].length) { stopPad(i); return }      // loop pads toggle on/off
+  let buf;
+  try { buf = await getBuffer(i) } catch (e) { uiSnd('err'); toast(`Couldn't load the sound on pad ${p.key}. Try replacing it.`, true); return }
+  if (!buf) return;
+  const src = ac.createBufferSource(), g = ac.createGain();
+  src.buffer = buf; src.loop = p.loop; g.gain.value = p.vol / 100;
+  src.connect(g); g.connect(master);
+  const v = { src, g, start: ac.currentTime, dur: buf.duration, loop: p.loop };
+  (voices[i] = voices[i] || []).push(v);
+  if (voices[i].length > MAX_VOICES) killVoice(i, voices[i][0]);
+  src.onended = () => killVoice(i, v);
+  src.start();
+  const el = padEl(i);
+  if (el) { el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit') }
+  kick();
+}
+function killVoice(i, v) {
+  try { v.src.onended = null; v.src.stop() } catch (e) {}
+  try { v.src.disconnect(); v.g.disconnect() } catch (e) {}
+  const list = voices[i]; if (list) { const k = list.indexOf(v); if (k >= 0) list.splice(k, 1) }
+  kick();
+}
+function stopPad(i) { (voices[i] || []).slice().forEach(v => killVoice(i, v)) }
+function stopAll() { Object.keys(voices).forEach(i => stopPad(+i)); updateStatus() }
+const voiceCount = () => Object.values(voices).reduce((a, l) => a + l.length, 0);
+
+// progress bars, glow, readouts and the spectrum: one animation frame loop that runs only while sound plays
+let raf = 0;
+function kick() { if (!raf) raf = requestAnimationFrame(frame) }
+function frame() {
+  raf = 0;
+  const now = ac ? ac.currentTime : 0; let any = false;
+  for (let i = 0; i < meta.count; i++) {
+    const el = padEl(i); if (!el) continue;
+    const list = voices[i];
+    if (list && list.length) {
+      const v = list[list.length - 1]; any = true;
+      const p = v.loop ? ((now - v.start) % v.dur) / v.dur : Math.min(1, (now - v.start) / v.dur);
+      el.style.setProperty('--p', p.toFixed(4)); el.classList.add('on');
+    } else if (el.classList.contains('on')) { el.style.setProperty('--p', 0); el.classList.remove('on') }
+  }
+  drawSpec(any); updateStatus();
+  if (any) raf = requestAnimationFrame(frame);
+}
+const specC = $('#spec'), sx = specC.getContext('2d'); let specData = null;
+function drawSpec(active) {
+  const W = specC.clientWidth, H = specC.clientHeight, dpr = Math.min(2, devicePixelRatio || 1);
+  if (specC.width !== Math.round(W * dpr)) { specC.width = Math.round(W * dpr); specC.height = Math.round(H * dpr) }
+  sx.setTransform(dpr, 0, 0, dpr, 0, 0); sx.clearRect(0, 0, W, H);
+  const n = 24, gap = 4, bw = (W - gap * (n - 1)) / n, accent = getComputedStyle(R).getPropertyValue('--acc').trim();
+  if (analyser && active) { specData = specData || new Uint8Array(analyser.frequencyBinCount); analyser.getByteFrequencyData(specData) }
+  for (let k = 0; k < n; k++) {
+    const v = active && specData ? specData[Math.min(specData.length - 1, Math.floor(k * specData.length / n))] / 255 : 0;
+    const h = Math.max(3, v * (H - 4));
+    sx.fillStyle = accent; sx.globalAlpha = .35 + v * .65;
+    sx.fillRect(k * (bw + gap), H - h, bw, h);
+  }
+  sx.globalAlpha = 1;
+}
+function updateStatus() {
+  const n = voiceCount(), led = $('#led'), st = $('#stat');
+  led.className = 'led' + (!ac ? '' : ui.muted ? ' mute' : n ? ' play' : ' ready');
+  st.textContent = !ac ? 'TAP TO ARM AUDIO' : ui.muted ? 'MUTED' : n ? `PLAYING ${n}` : 'READY';
+  $('#rVoices').textContent = n; $('#rPads').textContent = meta.count; $('#rMaster').textContent = ui.muted ? 'MUTE' : ui.master + '%';
+}
+
+/* ============================== Demo Synths ============================== */
+// Each demo is rendered once into an AudioBuffer with an OfflineAudioContext, then plays like any file.
+let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+function noiseBuf(c, secs) { const b = c.createBuffer(1, Math.ceil(c.sampleRate * secs), c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = rnd() * 2 - 1; return b }
+function env(g, t0, a, peak, hold, rel) { g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(peak, t0 + a); g.gain.setValueAtTime(peak, t0 + a + hold); g.gain.linearRampToValueAtTime(0, t0 + a + hold + rel) }
+const SYNTH = {
+  airhorn: { dur: 1.15, build(c) {
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2800; lp.connect(c.destination);
+    for (const f of [466.2, 587.3, 698.5]) {
+      const o = c.createOscillator(), g = c.createGain(), l = c.createOscillator(), lg = c.createGain();
+      o.type = 'sawtooth'; o.frequency.setValueAtTime(f, 0); o.frequency.setValueAtTime(f, .85); o.frequency.linearRampToValueAtTime(f * .93, 1.08);
+      l.frequency.value = 6; lg.gain.value = 4; l.connect(lg); lg.connect(o.frequency);
+      env(g, 0, .02, .22, .83, .2); o.connect(g); g.connect(lp); o.start(0); l.start(0);
+    } } },
+  buzzer: { dur: .95, build(c) {
+    const sh = c.createWaveShaper(), curve = new Float32Array(256);
+    for (let i = 0; i < 256; i++) { const x = i / 128 - 1; curve[i] = Math.tanh(x * 3) } sh.curve = curve;
+    const g = c.createGain(); env(g, 0, .01, .28, .8, .1); sh.connect(g); g.connect(c.destination);
+    for (const [f, t] of [[98, 'square'], [104, 'square'], [196, 'sawtooth']]) { const o = c.createOscillator(); o.type = t; o.frequency.value = f; o.connect(sh); o.start(0) }
+  } },
+  ding: { dur: 1.8, build(c) {
+    for (const [f, a, d] of [[1318.5, .4, 1.7], [2637, .14, .9], [3955, .06, .5]]) {
+      const o = c.createOscillator(), g = c.createGain(); o.frequency.value = f;
+      g.gain.setValueAtTime(0, 0); g.gain.linearRampToValueAtTime(a, .005); g.gain.exponentialRampToValueAtTime(.0001, d);
+      o.connect(g); g.connect(c.destination); o.start(0);
+    } } },
+  boom: { dur: 1.4, build(c) {
+    const o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(140, 0); o.frequency.exponentialRampToValueAtTime(34, 1);
+    g.gain.setValueAtTime(.95, 0); g.gain.exponentialRampToValueAtTime(.0001, 1.35); o.connect(g); g.connect(c.destination); o.start(0);
+    const n = c.createBufferSource(), lp = c.createBiquadFilter(), ng = c.createGain(); n.buffer = noiseBuf(c, .3);
+    lp.type = 'lowpass'; lp.frequency.value = 320; ng.gain.setValueAtTime(.6, 0); ng.gain.exponentialRampToValueAtTime(.0001, .18);
+    n.connect(lp); lp.connect(ng); ng.connect(c.destination); n.start(0);
+  } },
+  zap: { dur: .45, build(c) {
+    for (const [t, det] of [['square', 0], ['sawtooth', 12]]) {
+      const o = c.createOscillator(), g = c.createGain(); o.type = t; o.detune.value = det;
+      o.frequency.setValueAtTime(2400, 0); o.frequency.exponentialRampToValueAtTime(110, .4);
+      g.gain.setValueAtTime(.18, 0); g.gain.exponentialRampToValueAtTime(.0001, .43); o.connect(g); g.connect(c.destination); o.start(0);
+    } } },
+  glitch: { dur: .62, build(c) {
+    const o = c.createOscillator(), g = c.createGain(); o.type = 'square'; seed = 11;
+    for (let k = 0; k < 20; k++) { const t = k * .03; o.frequency.setValueAtTime(200 + rnd() * 2200, t); g.gain.setValueAtTime(rnd() < .75 ? .16 : 0, t) }
+    g.gain.setValueAtTime(0, .6); o.connect(g); g.connect(c.destination); o.start(0);
+  } },
+};
+function renderDemo(name) {
+  const s = SYNTH[name], sr = ac ? ac.sampleRate : 44100;
+  const oc = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, Math.ceil(sr * s.dur), sr);
+  s.build(oc); return oc.startRendering();
+}
+
+/* ============================== Interface sounds (FX) ============================== */
+function uiSnd(kind) {
+  if (!ac || !ui.uiOn || R.dataset.fx === 'off') return;
+  const t = ac.currentTime;
+  const tone = (f, d, type, v, f2, at) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f, t + (at || 0)); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + (at || 0) + d); g.gain.setValueAtTime(v, t + (at || 0)); g.gain.exponentialRampToValueAtTime(.0001, t + (at || 0) + d); o.connect(g); g.connect(uiGain); o.start(t + (at || 0)); o.stop(t + (at || 0) + d + .05) };
+  if (kind === 'blip') tone(1500, .04, 'sine', .25);
+  else if (kind === 'tick') { if (R.dataset.fx === 'full') tone(2600, .015, 'sine', .12) }
+  else if (kind === 'chime') { tone(988, .25, 'sine', .3); tone(1319, .35, 'sine', .25, 0, .09) }
+  else if (kind === 'err') tone(150, .16, 'square', .18);
+  else if (kind === 'whoosh') { const n = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); n.buffer = noiseBuf(ac, .25); f.type = 'bandpass'; f.frequency.setValueAtTime(400, t); f.frequency.exponentialRampToValueAtTime(2400, t + .22); g.gain.setValueAtTime(.25, t); g.gain.exponentialRampToValueAtTime(.0001, t + .24); n.connect(f); f.connect(g); g.connect(uiGain); n.start(t) }
+  else if (kind === 'hum') tone(110, .9, 'sine', .3, 220);
+}
+
+/* ============================== UI & Modal ============================== */
+const ICON = {
+  gear: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+  loop: '<svg viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>',
+  vol: '<path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>',
+  mute: '<path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M23 9l-6 6M17 9l6 6"/>',
+  sun: '<circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2.5M12 20v2.5M1.5 12H4M20 12h2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/>',
+  moon: '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>',
+};
+let editMode = false;
+const padEl = i => $(`.pad[data-i="${i}"]`);
+function srcText(p) { return p.kind === 'demo' ? 'Built-in synth' : p.kind === 'file' ? p.fileName : 'Empty: drop audio here' }
+function renderPads() {
+  const g = $('#grid'); g.style.setProperty('--cols', meta.cols);
+  g.innerHTML = meta.pads.slice(0, meta.count).map((p, i) => `<div class="pad${p.kind === 'empty' ? ' empty' : ''}" role="button" tabindex="0" data-i="${i}" style="--c:${esc(p.color)}" aria-label="${esc(p.label)}, key ${esc(p.key)}">
+    <span class="key">${esc(p.key)}</span>
+    <button class="gear" data-gear="${i}" aria-label="Edit pad ${esc(p.label)}">${ICON.gear}</button>
+    <span class="lbl">${esc(p.label)}</span>
+    <span class="meta">${p.loop ? ICON.loop + 'LOOP' : ''}<span>VOL ${p.vol}%</span></span>
+    <span class="src">${esc(srcText(p))}</span>
+    <span class="prog"><i></i></span></div>`).join('');
+  const gs = $('#gridS'), key = Object.keys(GRIDS).find(k => GRIDS[k][0] === meta.cols && GRIDS[k][1] === meta.count);
+  const custom = gs.querySelector('[value=custom]'); custom.hidden = !!key; custom.textContent = `Custom (${meta.count})`;
+  gs.value = key || 'custom';
+  $('#addB').disabled = meta.count >= MAX_PADS;
+  $('#app').classList.toggle('edit', editMode);
+  updateStatus(); kick();
+}
+
+// Pad editor
+let edI = -1, binding = false, pendingKey = '';
+function openEditor(i) {
+  edI = i; binding = false; const p = meta.pads[i];
+  $('#edT').textContent = `Edit pad ${i + 1}`;
+  $('#edLabel').value = p.label;
+  $('#edSw').innerHTML = NEON.map(c => `<button class="swc" data-c="${c}" style="--c:${c}" aria-label="Color ${c}" aria-pressed="${c === p.color}"></button>`).join('') + `<input type="color" id="edColor" value="${esc(p.color)}" aria-label="Custom color">`;
+  $('#edKey').textContent = p.key || 'None'; $('#edKeyHint').textContent = 'Tap, then press a key.'; $('#edConflict').hidden = true;
+  $('#edVol').value = p.vol; $('#edVolV').textContent = p.vol + '%';
+  $('#edLoop').checked = p.loop;
+  $('#edSrc').textContent = p.kind === 'demo' ? 'Built-in synth: ' + p.label : p.kind === 'file' ? 'File: ' + p.fileName : 'No audio yet.';
+  $('#edClear').disabled = p.kind === 'empty'; $('#edTest').disabled = p.kind === 'empty';
+  $('#ed').hidden = false; uiSnd('whoosh'); $('#edLabel').focus();
+}
+function closeEditor() { $('#ed').hidden = true; binding = false; edI = -1; renderPads() }
+function edSet(fn) { if (edI < 0) return; fn(meta.pads[edI]); saveMeta(); }
+const normKey = e => e.key === ' ' ? 'Space' : e.key.length === 1 ? e.key.toUpperCase() : e.key;
+
+async function assignFile(i, file) {
+  const p = meta.pads[i];
+  if (!file) return;
+  const okType = /^audio\//.test(file.type) || /\.(mp3|wav|ogg|m4a|aac|oga)$/i.test(file.name);
+  if (!okType) { uiSnd('err'); toast(`"${file.name}" is not an audio file. Use MP3, WAV, OGG or M4A.`, true); return }
+  if (file.size > MAX_BYTES) { uiSnd('err'); toast(`"${file.name}" is too big (${(file.size / 1048576).toFixed(1)} MB). The limit is 30 MB.`, true); return }
+  if (!ensureCtx()) return;
+  let buf;
+  try { buf = await ac.decodeAudioData(await file.arrayBuffer()) } catch (e) { uiSnd('err'); toast(`Couldn't read "${file.name}". Try MP3, WAV, OGG or M4A.`, true); return }
+  stopPad(i);
+  let stored = true;
+  try { await putAudio(p.id, { blob: file, name: file.name }) } catch (e) { stored = false }
+  buffers.set(p.id, buf);
+  const base = file.name.replace(/\.[^.]+$/, '').slice(0, 24);
+  if (p.kind !== 'file' || p.label === 'Pad ' + (i + 1)) p.label = base || p.label;
+  p.kind = 'file'; p.fileName = file.name; p.demo = '';
+  saveMeta(); renderPads(); uiSnd('chime');
+  toast(stored ? `Loaded "${file.name}" on pad ${p.key}.` : `Loaded "${file.name}". Saving is blocked here, so it lasts until you close the page.`, !stored);
+  if (edI === i) openEditor(i);
+}
+
+// theme + settings
+function applyTheme() { const d = R.dataset.theme === 'dark'; $('#themeI').innerHTML = d ? ICON.sun : ICON.moon; $('#themeB').setAttribute('aria-label', d ? 'Switch to light theme' : 'Switch to dark theme'); renderSettings(); bgStill() }
+function setTheme(t) { R.dataset.theme = t; if (!EMBED) lsSet('neondeck-theme', t); applyTheme() }
+function setFx(f) { R.dataset.fx = f; if (!EMBED) lsSet('neondeck-fx', f); hudSetup(); bgSetup(); holoSetup(); renderSettings() }
+function renderSettings() {
+  $$('#sTheme button').forEach(b => b.setAttribute('aria-pressed', b.dataset.th === R.dataset.theme));
+  $$('#sFx button').forEach(b => b.setAttribute('aria-pressed', b.dataset.fx === R.dataset.fx));
+  $('#sUi').checked = ui.uiOn; $('#sUiVol').value = ui.uiVol; $('#sVer').textContent = 'v' + VERSION;
+}
+function renderMaster() {
+  $('#master').value = ui.master; $('#masterV').textContent = ui.master + '%';
+  $('#muteI').innerHTML = ui.muted ? ICON.mute : ICON.vol; $('#muteB').setAttribute('aria-pressed', ui.muted); $('#muteB').setAttribute('aria-label', ui.muted ? 'Unmute' : 'Mute');
+  applyMaster(); updateStatus();
+}
+const modalOpen = () => !$('#ed').hidden || !$('#set').hidden || !$('#cf').hidden;
+
+/* ============================== Event Listeners ============================== */
+const grid = $('#grid');
+grid.addEventListener('pointerdown', e => {
+  const gear = e.target.closest('[data-gear]');
+  if (gear) { e.preventDefault(); ensureCtx(); openEditor(+gear.dataset.gear); return }
+  const pad = e.target.closest('.pad'); if (!pad) return;
+  e.preventDefault();
+  const i = +pad.dataset.i;
+  if (editMode) { ensureCtx(); openEditor(i) } else playPad(i);
+});
+grid.addEventListener('keydown', e => { const pad = e.target.closest('.pad'); if (pad && (e.key === 'Enter' || e.key === ' ') && e.target === pad) { e.preventDefault(); e.stopPropagation(); editMode ? openEditor(+pad.dataset.i) : playPad(+pad.dataset.i) } });
+grid.addEventListener('dragover', e => { const pad = e.target.closest('.pad'); if (!pad) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; $$('.pad.drop').forEach(p => p !== pad && p.classList.remove('drop')); pad.classList.add('drop') });
+grid.addEventListener('dragleave', e => { const pad = e.target.closest('.pad'); if (pad && !pad.contains(e.relatedTarget)) pad.classList.remove('drop') });
+grid.addEventListener('drop', e => { const pad = e.target.closest('.pad'); if (!pad) return; e.preventDefault(); pad.classList.remove('drop'); assignFile(+pad.dataset.i, e.dataTransfer.files[0]) });
+window.addEventListener('dragover', e => e.preventDefault());                 // never let the browser open a dropped file
+window.addEventListener('drop', e => e.preventDefault());
+
+// hotkeys (ignored while typing or with a dialog open; Esc always stops everything)
+document.addEventListener('keydown', e => {
+  if (R.classList.contains('booting')) { skipBoot(); e.preventDefault(); return }
+  if (binding) { e.preventDefault(); e.stopPropagation(); return bindKey(e) }
+  if (e.key === 'Escape') { stopAll(); if (!$('#ed').hidden) closeEditor(); $('#set').hidden = true; $('#cf').hidden = true; return }
+  if (e.repeat || modalOpen() || e.ctrlKey || e.metaKey || e.altKey) return;
+  const tag = (e.target.tagName || '').toLowerCase();
+  if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.target.isContentEditable) return;
+  const k = normKey(e), i = meta.pads.slice(0, meta.count).findIndex(p => p.key === k);
+  if (i >= 0) { e.preventDefault(); editMode ? openEditor(i) : playPad(i) }
+});
+document.addEventListener('pointerdown', () => ensureCtx() && updateStatus(), { capture: true, once: false });
+
+$('#master').addEventListener('input', e => { ui.master = +e.target.value; if (ui.muted && ui.master > 0) ui.muted = false; saveUi(); renderMaster() });
+$('#muteB').addEventListener('click', () => { ensureCtx(); ui.muted = !ui.muted; saveUi(); renderMaster() });
+$('#stopB').addEventListener('click', () => { stopAll(); toast('All sounds stopped.') });
+$('#editB').addEventListener('click', () => { editMode = !editMode; $('#editB').setAttribute('aria-pressed', editMode); renderPads(); toast(editMode ? 'Edit Mode on: tap a pad to change it.' : 'Edit Mode off: tap a pad to play it.') });
+$('#gridS').addEventListener('change', e => {
+  const g = GRIDS[e.target.value]; if (!g) return;
+  const hidden = meta.pads.slice(g[1], meta.count).filter(p => p.kind !== 'empty').length;
+  meta.grid = e.target.value; meta.cols = g[0]; meta.count = g[1]; saveMeta(); renderPads();
+  if (hidden) toast(`${hidden} pad${hidden > 1 ? 's are' : ' is'} hidden but kept. Pick a bigger grid to see them again.`);
+});
+$('#addB').addEventListener('click', () => { if (meta.count >= MAX_PADS) return; meta.count++; saveMeta(); renderPads(); toast(`Pad ${meta.count} added (key ${meta.pads[meta.count - 1].key}).`) });
+$('#resetB').addEventListener('click', () => { $('#cf').hidden = false; $('#cfNo').focus() });
+$('#cfNo').addEventListener('click', () => { $('#cf').hidden = true });
+$('#cfYes').addEventListener('click', async () => {
+  stopAll(); await clearAudio(); buffers.clear(); meta = defaults(); saveMeta(); editMode = false; $('#editB').setAttribute('aria-pressed', 'false');
+  $('#cf').hidden = true; renderPads(); toast('Board reset. The demo sounds are back.');
+});
+$('#themeB').addEventListener('click', () => setTheme(R.dataset.theme === 'dark' ? 'light' : 'dark'));
+$('#setB').addEventListener('click', () => { renderSettings(); $('#set').hidden = false; uiSnd('whoosh'); $('#setDone').focus() });
+$('#setDone').addEventListener('click', () => { $('#set').hidden = true });
+$('#sTheme').addEventListener('click', e => { const b = e.target.closest('[data-th]'); if (b) setTheme(b.dataset.th) });
+$('#sFx').addEventListener('click', e => { const b = e.target.closest('[data-fx]'); if (b) setFx(b.dataset.fx) });
+$('#sUi').addEventListener('change', e => { ui.uiOn = e.target.checked; saveUi(); applyUiVol(); uiSnd('chime') });
+$('#sUiVol').addEventListener('input', e => { ui.uiVol = +e.target.value; saveUi(); applyUiVol() });
+$('#sUiVol').addEventListener('change', () => uiSnd('blip'));
+$('#sBoot').addEventListener('click', () => { $('#set').hidden = true; ui.bootV = ''; R.classList.add('booting'); runBoot() });
+
+// editor fields (changes apply right away)
+$('#edLabel').addEventListener('input', e => edSet(p => { p.label = e.target.value.slice(0, 24) || 'Pad ' + (edI + 1) }));
+$('#edSw').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b) return; edSet(p => { p.color = b.dataset.c }); $$('#edSw .swc').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#edColor').value = b.dataset.c });
+$('#edSw').addEventListener('input', e => { if (e.target.id !== 'edColor') return; edSet(p => { p.color = e.target.value }); $$('#edSw .swc').forEach(x => x.setAttribute('aria-pressed', 'false')) });
+$('#edVol').addEventListener('input', e => { edSet(p => { p.vol = +e.target.value }); $('#edVolV').textContent = e.target.value + '%'; (voices[edI] || []).forEach(v => v.g.gain.setTargetAtTime(+e.target.value / 100, ac.currentTime, .02)) });
+$('#edLoop').addEventListener('change', e => { stopPad(edI); edSet(p => { p.loop = e.target.checked }) });
+$('#edKey').addEventListener('click', () => { binding = true; $('#edKey').textContent = 'Press a key…'; $('#edKeyHint').textContent = 'Esc cancels.'; $('#edConflict').hidden = true });
+function bindKey(e) {
+  if (e.key === 'Escape') { binding = false; $('#edKey').textContent = meta.pads[edI].key || 'None'; $('#edKeyHint').textContent = 'Tap, then press a key.'; return }
+  if (['Shift', 'Control', 'Alt', 'Meta', 'Tab'].includes(e.key)) return;
+  binding = false; const k = normKey(e);
+  const other = meta.pads.findIndex((p, j) => j !== edI && j < meta.count && p.key === k);
+  if (other >= 0) { pendingKey = k; $('#edKey').textContent = k; $('#edConflictMsg').textContent = `${k} is already used by "${meta.pads[other].label}".`; $('#edConflict').hidden = false; uiSnd('err'); return }
+  edSet(p => { p.key = k }); $('#edKey').textContent = k; $('#edKeyHint').textContent = 'Saved.'; uiSnd('chime');
+}
+$('#edSwap').addEventListener('click', () => {
+  const other = meta.pads.findIndex((p, j) => j !== edI && j < meta.count && p.key === pendingKey);
+  const mine = meta.pads[edI].key;
+  if (other >= 0) meta.pads[other].key = mine;
+  edSet(p => { p.key = pendingKey }); $('#edConflict').hidden = true; $('#edKeyHint').textContent = `Swapped. The other pad now uses ${mine}.`; uiSnd('chime');
+});
+$('#edKeep').addEventListener('click', () => { $('#edConflict').hidden = true; $('#edKey').textContent = meta.pads[edI].key; $('#edKeyHint').textContent = 'Kept the old key.' });
+$('#edFile').addEventListener('click', () => $('#edFileIn').click());
+$('#edFileIn').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) assignFile(edI, f) });
+$('#edClear').addEventListener('click', async () => {
+  const i = edI, p = meta.pads[i]; stopPad(i); await delAudio(p.id); buffers.delete(p.id);
+  p.kind = 'empty'; p.fileName = ''; p.demo = ''; p.label = 'Pad ' + (i + 1); p.loop = false; saveMeta(); openEditor(i); toast(`Pad ${p.key} is empty now.`);
+});
+$('#edTest').addEventListener('click', () => playPad(edI));
+$('#edDone').addEventListener('click', closeEditor);
+[['#ed', closeEditor], ['#set', () => { $('#set').hidden = true }], ['#cf', () => { $('#cf').hidden = true }]].forEach(([s, fn]) => $(s).addEventListener('pointerdown', e => { if (e.target === $(s)) fn() }));
+document.addEventListener('click', e => { if (e.target.closest('button') && !e.target.closest('#grid')) uiSnd('blip') }, true);
+let lastHov = 0;
+document.addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; if (!e.target.closest('button,.pad')) return; const n = performance.now(); if (n - lastHov > 80) { lastHov = n; uiSnd('tick') } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { bgStop(); holoStop() } else { bgSetup(); holoSetup() } });
+
+/* ============================== FX: boot sequence ============================== */
+let bootT = [], bootDone = null;
+function runBoot() {
+  if (!R.classList.contains('booting')) return;
+  const full = R.dataset.fx === 'full' && ui.bootV !== VERSION, dur = full ? 2800 : 1000, b = $('#boot'); b.classList.remove('out');
+  $('#btV').textContent = 'v' + VERSION; $('#btL').innerHTML = '';
+  const bar = $('#btP'); bar.style.transition = 'none'; bar.style.width = '0'; void bar.offsetWidth; bar.style.transition = `width ${dur - 300}ms linear`; bar.style.width = '100%';
+  const lines = full ? ['Charging the capacitors', 'Tuning six oscillators', 'Waking the subwoofer', 'Polishing the pads'] : ['Deck online'];
+  lines.forEach((t, i) => bootT.push(setTimeout(() => { const s = document.createElement('span'); s.innerHTML = esc(t) + '... <b>OK</b>'; $('#btL').appendChild(s) }, full ? 350 + i * 500 : 150)));
+  bootDone = () => { bootT.forEach(clearTimeout); bootT = []; b.classList.add('out'); setTimeout(() => R.classList.remove('booting'), 220); ui.bootV = VERSION; saveUi(); bootDone = null };
+  bootT.push(setTimeout(() => bootDone && bootDone(), dur));
+}
+function skipBoot() { if (bootDone) { ensureCtx(); uiSnd('hum'); updateStatus(); bootDone() } }
+$('#boot').addEventListener('pointerdown', e => { e.stopPropagation(); skipBoot() });
+
+/* ============================== FX: cursor HUD ============================== */
+const hudR = $('#hudR'), hudB = $('#hudB'), fine = matchMedia('(hover: hover) and (pointer: fine)').matches, trail = [];
+let hx = 0, hy = 0, hRaf = 0;
+for (let i = 0; i < 5; i++) { const d = document.createElement('i'); d.className = 'htr'; document.body.appendChild(d); trail.push({ el: d, x: 0, y: 0 }) }
+function hudSetup() { R.classList.toggle('hud', fine && R.dataset.fx !== 'off'); trail.forEach(t => t.el.style.display = fine && R.dataset.fx === 'full' ? 'block' : 'none') }
+function hudFrame() {
+  hRaf = 0; hudR.style.transform = `translate(${hx}px,${hy}px)`;
+  let px = hx, py = hy, moving = false;
+  trail.forEach((t, i) => { t.x += (px - t.x) * .45; t.y += (py - t.y) * .45; if (Math.abs(px - t.x) + Math.abs(py - t.y) > .5) moving = true; t.el.style.transform = `translate(${t.x}px,${t.y}px) scale(${1 - i * .15})`; t.el.style.opacity = moving ? .35 - i * .06 : 0; px = t.x; py = t.y });
+  if (moving) hRaf = requestAnimationFrame(hudFrame);
+}
+function bracket(el) { if (!el) { hudB.classList.remove('on'); return } const r = el.getBoundingClientRect(); hudB.style.transform = `translate(${r.left - 4}px,${r.top - 4}px)`; hudB.style.width = r.width + 8 + 'px'; hudB.style.height = r.height + 8 + 'px'; hudB.classList.add('on') }
+const TGT = 'button,select,.pad,input[type=range]';
+document.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || !R.classList.contains('hud')) return; hx = e.clientX; hy = e.clientY; bgPointer(e.clientX, e.clientY); if (!hRaf) hRaf = requestAnimationFrame(hudFrame) }, { passive: true });
+document.addEventListener('pointerover', e => { if (e.pointerType === 'mouse' && R.classList.contains('hud')) bracket(e.target.closest(TGT)) });
+document.addEventListener('pointerdown', e => {
+  if (R.dataset.fx === 'off') return;
+  const r = document.createElement('span'); r.className = 'hrip'; r.style.left = e.clientX + 'px'; r.style.top = e.clientY + 'px'; document.body.appendChild(r); setTimeout(() => r.remove(), 460);
+  if (e.pointerType !== 'mouse') { const t = e.target.closest(TGT); if (t) { bracket(t); setTimeout(() => bracket(null), 320) } } else setTimeout(() => bracket(null), 250);
+}, { passive: true, capture: true });
+document.addEventListener('scroll', () => bracket(null), { passive: true, capture: true });
+
+/* ============================== FX: hologram ============================== */
+const holo = $('#holo'), cube = $('#cube'), hPts = new Map();
+let hAx = -20, hAy = 30, hZ = 1, holoOn = false, holoRaf = 0, holoTs = 0, hPinch = 0;
+const holoDraw = () => { cube.style.transform = `rotateX(${hAx}deg) rotateY(${hAy}deg) scale(${hZ})` };
+function holoFrame(ts) { const dt = holoTs ? Math.min(50, ts - holoTs) : 16; holoTs = ts; if (!hPts.size) hAy += dt * .03; holoDraw(); holoRaf = holoOn ? requestAnimationFrame(holoFrame) : 0 }
+function holoSetup() { holoStop(); holoDraw(); if (R.dataset.fx === 'full' && !document.hidden) { holoOn = true; holoTs = 0; holoRaf = requestAnimationFrame(holoFrame) } }
+function holoStop() { holoOn = false; cancelAnimationFrame(holoRaf) }
+holo.addEventListener('pointerdown', e => { hPts.set(e.pointerId, { x: e.clientX, y: e.clientY }); try { holo.setPointerCapture(e.pointerId) } catch (_) {} if (hPts.size === 2) { const [a, b] = [...hPts.values()]; hPinch = Math.hypot(a.x - b.x, a.y - b.y) } });
+holo.addEventListener('pointermove', e => {
+  const p = hPts.get(e.pointerId); if (!p) return;
+  if (hPts.size === 1) { hAy += (e.clientX - p.x) * .6; hAx = Math.max(-80, Math.min(80, hAx - (e.clientY - p.y) * .6)) }
+  p.x = e.clientX; p.y = e.clientY;
+  if (hPts.size === 2) { const [a, b] = [...hPts.values()], d = Math.hypot(a.x - b.x, a.y - b.y); if (hPinch) hZ = Math.max(.6, Math.min(1.8, hZ * d / hPinch)); hPinch = d }
+  if (!holoOn) holoDraw();
+});
+const hEnd = e => { hPts.delete(e.pointerId); hPinch = 0 };
+holo.addEventListener('pointerup', hEnd); holo.addEventListener('pointercancel', hEnd);
+holo.addEventListener('wheel', e => { e.preventDefault(); hZ = Math.max(.6, Math.min(1.8, hZ * (1 - e.deltaY * .001))); if (!holoOn) holoDraw() }, { passive: false });
+
+/* ============================== FX: infinite background ============================== */
+// Perspective grid floor scrolling toward a glowing horizon, fading into fog, with 3 parallax star layers.
+// Seamless: grid lines are placed with modulo math, stars wrap with modulo; nothing restarts or snaps.
+const bg = $('#bg'), bx = bg.getContext('2d'), coarse = matchMedia('(pointer: coarse)').matches;
+const STARS = [0, 1, 2].map(l => Array.from({ length: 40 + l * 20 }, () => [rnd(), rnd() * .42, .5 + rnd()]));
+let bgRaf = 0, bgLast = 0, parX = 0, parY = 0, tParX = 0, tParY = 0;
+const GRID_SPEED = .6;                   // grid rows per second; the floor pattern repeats every 1/GRID_SPEED s
+function bgPointer(x, y) { tParX = (x / innerWidth - .5) * 8; tParY = (y / innerHeight - .5) * 4 }
+window.addEventListener('deviceorientation', e => { if (e.gamma == null) return; tParX = Math.max(-8, Math.min(8, e.gamma / 6)); tParY = Math.max(-4, Math.min(4, (e.beta - 45) / 12)) });
+function drawBg(t, opt) {
+  const W = innerWidth, H = innerHeight, dpr = Math.min(coarse ? 1.5 : 2, devicePixelRatio || 1);
+  if (bg.width !== Math.round(W * dpr) || bg.height !== Math.round(H * dpr)) { bg.width = Math.round(W * dpr); bg.height = Math.round(H * dpr) }
+  bx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const dark = R.dataset.theme === 'dark', cs = getComputedStyle(R), acc = cs.getPropertyValue('--acc').trim(), base = cs.getPropertyValue('--bg').trim();
+  const hy = H * .42 + parY, cx = W / 2 + parX;
+  const sky = bx.createLinearGradient(0, 0, 0, H);
+  if (dark) { sky.addColorStop(0, '#05080e'); sky.addColorStop(.42, '#0c1a2a'); sky.addColorStop(1, base) }
+  else { sky.addColorStop(0, '#dbe8f6'); sky.addColorStop(.42, '#f7fbff'); sky.addColorStop(1, base) }
+  bx.fillStyle = sky; bx.fillRect(0, 0, W, H);
+  // stars / drifting particles (3 depth layers)
+  if (!(opt && opt.noStars)) STARS.forEach((layer, l) => {
+    const sp = (l + 1) * 4, a = dark ? .25 + l * .2 : .12 + l * .06;
+    bx.fillStyle = dark ? '#ffffff' : acc;
+    layer.forEach(([sx0, sy0, s]) => {
+      const x = (((sx0 * (W + 40) + t * sp + parX * (l + 1) * .5) % (W + 40)) + (W + 40)) % (W + 40) - 20, y = sy0 * H + parY * (l + 1) * .3;
+      bx.globalAlpha = a; bx.fillRect(x, y, s * (l + 1) * .7, s * (l + 1) * .7);
+    });
+  });
+  bx.globalAlpha = 1;
+  // horizon glow
+  const glow = bx.createLinearGradient(0, hy - 40, 0, hy + 60);
+  glow.addColorStop(0, 'transparent'); glow.addColorStop(.45, acc); glow.addColorStop(1, 'transparent');
+  bx.globalAlpha = dark ? .35 : .18; bx.fillStyle = glow; bx.fillRect(0, hy - 40, W, 100); bx.globalAlpha = 1;
+  // grid floor
+  const f = H - hy, zFar = 40, off = (t * GRID_SPEED) % 1;
+  bx.strokeStyle = acc; bx.lineWidth = 1;
+  for (let k = 0; k <= zFar; k++) {
+    const z = 1 + k - off; if (z < 1) continue;
+    const y = hy + f / z, a = Math.max(0, 1 - z / zFar) * (dark ? .55 : .35);
+    bx.globalAlpha = a; bx.beginPath(); bx.moveTo(0, y); bx.lineTo(W, y); bx.stroke();
+  }
+  for (let xw = -24; xw <= 24; xw++) {
+    const x0 = cx + f * xw * .35, x1 = cx + f * xw * .35 / zFar, g = bx.createLinearGradient(0, H, 0, hy);
+    g.addColorStop(0, acc); g.addColorStop(1, 'transparent');
+    bx.globalAlpha = dark ? .5 : .3; bx.strokeStyle = g; bx.beginPath(); bx.moveTo(x0, H); bx.lineTo(x1, hy + f / zFar); bx.stroke();
+  }
+  bx.globalAlpha = 1;
+  // fog over the far floor so the end is never seen
+  const fog = bx.createLinearGradient(0, hy, 0, hy + f * .3);
+  fog.addColorStop(0, dark ? '#0c1a2a' : '#f7fbff'); fog.addColorStop(1, 'rgba(0,0,0,0)');
+  bx.fillStyle = fog; bx.fillRect(0, hy - 1, W, f * .3 + 1);
+}
+function bgFrame(ts) {
+  bgRaf = 0; if (R.dataset.fx !== 'full' || document.hidden) return;
+  if (!coarse || ts - bgLast >= 33) { bgLast = ts; parX += (tParX - parX) * .08; parY += (tParY - parY) * .08; drawBg(ts / 1000) }
+  bgRaf = requestAnimationFrame(bgFrame);
+}
+function bgStill() { if (R.dataset.fx === 'lite' || R.dataset.fx === 'full') drawBg(0) }
+function bgSetup() { bgStop(); if (R.dataset.fx === 'full') bgRaf = requestAnimationFrame(bgFrame); else if (R.dataset.fx === 'lite') drawBg(0) }
+function bgStop() { cancelAnimationFrame(bgRaf); bgRaf = 0 }
+window.addEventListener('resize', () => { bgStill(); drawSpec(voiceCount() > 0) });
+
+/* ============================== Embedded in Break ka muna ============================== */
+// The app sends {type:'bkm-look', theme, fx} when its theme or effects setting changes.
+if (EMBED) {
+  $$('.emb-only').forEach(e => e.hidden = false);
+  window.addEventListener('message', e => {
+    const d = e.data; if (e.source !== window.parent || !d || d.type !== 'bkm-look') return;
+    if ((d.theme === 'dark' || d.theme === 'light') && d.theme !== R.dataset.theme) setTheme(d.theme);
+    if (['full', 'lite', 'off'].includes(d.fx) && d.fx !== R.dataset.fx) setFx(d.fx);
+  });
+}
+
+/* ============================== Start ============================== */
+$('#ver').textContent = 'v' + VERSION;
+renderPads(); renderMaster(); applyTheme(); hudSetup(); holoSetup(); bgSetup(); drawSpec(false); runBoot();
+idbReady.then(d => {
+  if (!lsOK && !d) toast('Saving is blocked in this browser. Your board and uploads reset when you close the page.', true);
+  else if (!lsOK) toast('Saving is blocked in this browser. Your pad settings reset when you close the page.', true);
+  else if (!d) toast('Saved sounds are off in this browser. Uploads play until you close the page.', true);
+});
+window.neonDeck = { version: VERSION, drawBg };    // small hook for testing the background loop
+})();
+</script>
+</body>
+</html>

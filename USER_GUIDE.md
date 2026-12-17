@@ -4,6 +4,7 @@
 Break ka muna helps you calm down and take breaks during a busy day.
 It has quick calming exercises, a fidget board, soothing sounds and a mood journal.
 It also has funny buttons and quiz buzzers for games with friends.
+The **Neon Deck** tab is a soundboard where you put your own sounds on big pads.
 
 ## What you need
 - An Android phone for the app. A computer or iPhone can use the web version.
@@ -92,6 +93,31 @@ Open **Buttons**, then tap **Novelty buttons**.
 - **Bahala na**: ask a yes-or-no question, then press.
 - **Soundboard**: tap a sound, like **Ba-dum-tss** or **Air horn**.
 
+## Use the Neon Deck soundboard
+1. Tap the **Neon Deck** tab. You see a grid of glowing pads.
+2. Tap a pad to play it. The first six pads already have sounds, like **Airhorn** and **Buzzer**.
+3. Tap more pads to play sounds on top of each other.
+4. Tap **Stop All** to stop every sound.
+
+To put your own sound on a pad:
+1. Tap the gear in the pad's top corner. The **Edit pad** window opens.
+2. Tap **Replace MP3 / Audio** and pick a sound from your phone. MP3, WAV, OGG and M4A work, up to 30 MB.
+3. Change the **Label**, **Color** and **Volume** if you like.
+4. Turn on **Loop (for backing tracks)** for music that repeats. Tap the pad again to stop it.
+5. Tap **Done**. Your sounds stay saved for next time.
+
+More controls at the top of the deck:
+- The volume bar and speaker button set the volume for all pads.
+- **Edit Mode** lets you tap any pad to change it.
+- The grid list and **+ Add Pad** change how many pads you have, up to 24.
+- **Reset Board** deletes your own sounds and brings back the six built-in ones.
+
+Sounds keep playing when you switch to another tab. This is handy for music during a quiz. Go back to **Neon Deck** and tap **Stop All** to stop them.
+
+On a computer, each pad also has a keyboard key, shown in its corner. **Esc** stops everything.
+
+The deck follows the app's light or dark theme and its **Effects** setting.
+
 ## Relax with sounds
 1. Open the **Soothe** tab.
 2. Tap **Play** next to a sound. Mix as many as you like.
@@ -139,7 +165,9 @@ You can also tap **Snooze 5 min** or **Skip**.
 - If there is no sound, open **Settings** and turn on **Sound effects**. Check your phone volume too.
 - If break reminders don't arrive, allow notifications for Break ka muna in your phone settings.
 - If reminders come a few minutes late, allow **Alarms & reminders** for the app in your phone settings.
+- If **Replace MP3 / Audio** shows no sounds, pick **Files** or your music app in the list that opens.
+- If a Neon Deck pad says the file is "too big" or "not an audio file", use an MP3 under 30 MB.
 - If the spoken guide is silent, check that your phone has a text-to-speech voice installed.
 
 ## Version
-Break ka muna 1.4.0, December 2026.
+Break ka muna 1.5.0, December 2026.
